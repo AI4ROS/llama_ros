@@ -1546,6 +1546,7 @@ common_params_sampling llama_utils::parse_sampling_params(
     sparams.grammar = {COMMON_GRAMMAR_TYPE_OUTPUT_FORMAT,
                        json_schema_to_grammar(
                            common_json::parse(sampling_config.grammar_schema))};
+    sparams.json_schema = sampling_config.grammar_schema;
   }
 
   // check penalty_last_n

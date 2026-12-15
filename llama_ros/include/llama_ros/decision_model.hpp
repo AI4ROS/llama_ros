@@ -162,16 +162,18 @@ public:
   /**
    * @brief Checks whether all questions of a request share one prompt.
    *
-   * @return True for Clef, false otherwise.
+   * @return True for Clef and Clef-Omni, false otherwise.
    */
   bool is_joint() const {
-    return this->config_.type == COMMON_DECISION_TYPE_CLEF;
+    return this->config_.type == COMMON_DECISION_TYPE_CLEF ||
+           this->config_.type == COMMON_DECISION_TYPE_CLEF_OMNI;
   }
 
   /**
    * @brief Checks whether the readout needs the embeddings output.
    *
-   * @return True for Laya, Kev and Clef, false for label-logit types.
+   * @return True for Laya, Kev, Clef and Clef-Omni, false for label-logit
+   * types.
    */
   bool needs_embeddings() const;
 
@@ -300,15 +302,15 @@ public:
                        DecisionTaskMeta &meta) const;
 
   /**
-   * @brief Splits a joint prompt into pieces with their decision order.
+   * @brief Splits a joint prompt into pieces with their pool span type.
    *
-   * The order values match the upstream LLAMA_DECISION_ORDER_* enum:
-   * 0 = not scored, 1 = Noul question, 2 = choice question, 3 = score
-   * question, 4 = option.
+   * The type values match the upstream LLAMA_POOL_SPAN_TYPE_* enum:
+   * 0 = default (not pooled), 1 = Noul question, 2 = choice question,
+   * 3 = score question, 4 = option.
    *
    * @param prompt The joint prompt from `render_joint`.
    * @param questions All questions of the request, in order.
-   * @return One (piece, order) pair per template piece.
+   * @return One (piece, pool span type) pair per template piece.
    * @throws std::runtime_error When the prompt does not cover all questions
    * or has more question markers than questions.
    */
@@ -319,8 +321,8 @@ public:
   /**
    * @brief Locates the leading pieces tokenized with the media (the "head").
    *
-   * The media marker must appear in a piece with order 0 (state) and no
-   * scored piece may precede it.
+   * The media marker must appear in a piece with pool span type 0 (state) and
+   * no scored piece may precede it.
    *
    * @param pieces The pieces from `split_joint_prompt`.
    * @param media_marker The media marker text (mtmd_default_marker()).

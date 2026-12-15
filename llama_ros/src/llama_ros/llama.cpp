@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <llama-ext.h>
 #include <llama.h>
 #include <map>
 #include <memory>
@@ -1306,15 +1307,14 @@ void Llama::send_decision_result(ServerSlot *slot, int32_t off,
     return;
   }
 
-  // joint head (clef): the scores are the first rows of the embeddings
-  if (!meta.order.empty()) {
-    int32_t count = 0;
-    for (int32_t i = 0; i < n_tokens && count < meta.n_scores; ++i) {
-      const auto &batch_token = this->batch.tokens[off + i];
-      if (!batch_token.output || batch_token.seq_id != slot->id) {
+  // joint head (clef): one score per option pool span
+  if (!meta.span_types.empty()) {
+    for (size_t i = 0; i < meta.span_types.size(); ++i) {
+      if (meta.span_types[i] != LLAMA_POOL_SPAN_TYPE_DECISION_OPTION) {
         continue;
       }
-      const float *embd = llama_get_embeddings_ith(this->ctx, i);
+      const float *embd =
+          llama_get_embeddings_pool_span(this->ctx, (int32_t)(i + 1));
       if (embd == nullptr) {
         this->fail_pending(slot->goal_id,
                            "Failed to get decision embeddings, the question "
@@ -1322,9 +1322,8 @@ void Llama::send_decision_result(ServerSlot *slot, int32_t off,
         return;
       }
       result->scores.push_back(embd[0]);
-      count++;
     }
-    if (count != meta.n_scores) {
+    if ((int32_t)result->scores.size() != meta.n_scores) {
       this->fail_pending(slot->goal_id,
                          "Failed to read all decision scores, the question "
                          "and its options must fit in one batch");
@@ -2683,7 +2682,7 @@ void Llama::run_loop() {
             }
 
             // a joint decision prompt must own its batch: the Clef head
-            // reads decision_order spans and requires a single sequence
+            // reads pool spans and requires a single sequence
             bool foreign = false;
             for (const auto &batch_token : this->batch.tokens) {
               if (batch_token.seq_id != slot.id ||
@@ -2730,10 +2729,14 @@ void Llama::run_loop() {
 
           this->batch.add(cur_tok, slot.n_past, slot.id, need_embd);
 
-          if (!slot.decision.order.empty() && slot.n_past >= 0 &&
-              (size_t)slot.n_past < slot.decision.order.size()) {
-            this->batch.tokens.back().decision_order =
-                slot.decision.order[slot.n_past];
+          if (!slot.decision.span.empty() && slot.n_past >= 0 &&
+              (size_t)slot.n_past < slot.decision.span.size()) {
+            const int32_t span = slot.decision.span[slot.n_past];
+            if (span != 0) {
+              auto &batch_token = this->batch.tokens.back();
+              batch_token.span = span;
+              batch_token.span_type = slot.decision.span_types[span - 1];
+            }
           }
 
           slot.n_prompt_tokens_processed++;

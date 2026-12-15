@@ -22,6 +22,8 @@
 
 #include "llama_ros/decision_model.hpp"
 
+#include <llama-ext.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -293,7 +295,8 @@ void DecisionModel::init_from_model(const llama_model *model) {
     }
     this->config_.n_options_max = 255;
 
-  } else if (model_type == COMMON_DECISION_TYPE_CLEF) {
+  } else if (model_type == COMMON_DECISION_TYPE_CLEF ||
+             model_type == COMMON_DECISION_TYPE_CLEF_OMNI) {
     this->config_.n_options_max = 255;
     this->config_.noul_true_first = true;
     this->config_.choice_sorted = true;
@@ -312,6 +315,7 @@ bool DecisionModel::needs_embeddings() const {
   case COMMON_DECISION_TYPE_LAYA:
   case COMMON_DECISION_TYPE_KEV:
   case COMMON_DECISION_TYPE_CLEF:
+  case COMMON_DECISION_TYPE_CLEF_OMNI:
     return true;
   default:
     return false;
@@ -692,11 +696,11 @@ std::vector<std::pair<std::string, int32_t>> DecisionModel::split_joint_prompt(
   std::vector<std::pair<std::string, int32_t>> out;
   size_t i_question = 0;
 
-  // decision orders match the vendored LLAMA_DECISION_ORDER_* enum: 1 noul
+  // pool span types match the vendored LLAMA_POOL_SPAN_TYPE_* enum: 1 noul
   // question, 2 choice question, 3 score question, 4 option
   for (std::string piece : string_split(prompt, CLEF_SEP)) {
 
-    int32_t order = 0;
+    int32_t type = LLAMA_POOL_SPAN_TYPE_DEFAULT;
 
     if (string_starts_with(piece, CLEF_MARK_QUESTION)) {
       piece = piece.substr(CLEF_MARK_QUESTION.size());
@@ -707,21 +711,21 @@ std::vector<std::pair<std::string, int32_t>> DecisionModel::split_joint_prompt(
 
       switch (questions[i_question++].type) {
       case DECISION_QUESTION_NOUL:
-        order = 1;
+        type = LLAMA_POOL_SPAN_TYPE_DECISION_QUESTION_NOUL;
         break;
       case DECISION_QUESTION_CHOICE:
-        order = 2;
+        type = LLAMA_POOL_SPAN_TYPE_DECISION_QUESTION_CHOICE;
         break;
       case DECISION_QUESTION_SCORE:
-        order = 3;
+        type = LLAMA_POOL_SPAN_TYPE_DECISION_QUESTION_SCORE;
         break;
       }
 
     } else if (string_starts_with(piece, CLEF_MARK_OPTION)) {
       piece = piece.substr(CLEF_MARK_OPTION.size());
-      order = 4;
+      type = LLAMA_POOL_SPAN_TYPE_DECISION_OPTION;
     }
-    out.emplace_back(piece, order);
+    out.emplace_back(piece, type);
   }
 
   if (i_question != questions.size()) {
@@ -742,23 +746,31 @@ void DecisionModel::fill_task_joint(
   }
 
   // the head entries (media placeholders) are not read by the head
-  meta.order.assign(tokens.size(), 0);
+  meta.span.assign(tokens.size(), 0);
+  meta.span_types.clear();
   meta.n_scores = 0;
 
   // the model was trained with the pieces tokenized one by one
   for (size_t i = head_end; i < pieces.size(); i++) {
     const std::string &piece = pieces[i].first;
-    const int32_t order = pieces[i].second;
+    const int32_t type = pieces[i].second;
     const auto piece_tokens = common_tokenize(vocab, piece, false, true);
 
-    if (order != 0 && piece_tokens.empty()) {
+    if (type != LLAMA_POOL_SPAN_TYPE_DEFAULT && piece_tokens.empty()) {
       throw std::invalid_argument(
           "the instructions and the options of a question must not be empty");
     }
 
     tokens.insert(tokens.end(), piece_tokens.begin(), piece_tokens.end());
-    meta.order.resize(tokens.size(), order);
-    if (order == 4) {
+
+    // each question and each option is one pool span
+    int32_t span = 0;
+    if (type != LLAMA_POOL_SPAN_TYPE_DEFAULT) {
+      meta.span_types.push_back(type);
+      span = (int32_t)meta.span_types.size();
+    }
+    meta.span.resize(tokens.size(), span);
+    if (type == LLAMA_POOL_SPAN_TYPE_DECISION_OPTION) {
       meta.n_scores++;
     }
   }

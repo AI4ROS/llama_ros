@@ -440,3 +440,18 @@ TEST_F(LlamaParamsTest, NewV110SpeculativeTypes) {
             std::vector<common_speculative_type>{
                 COMMON_SPECULATIVE_TYPE_DRAFT_LILICORR});
 }
+
+/**
+ * @brief Test that verifies the v1.1.1 JSON schema is kept for chat parsing.
+ */
+TEST_F(LlamaParamsTest, JsonSchemaIsKeptForChatParsing) {
+  llama_msgs::msg::SamplingConfig sampling_config;
+  sampling_config.grammar_schema =
+      R"({"type":"object","properties":{"name":{"type":"string"}}})";
+
+  const auto sparams =
+      llama_utils::parse_sampling_params(sampling_config, 32000);
+  EXPECT_EQ(sparams.grammar.type, COMMON_GRAMMAR_TYPE_OUTPUT_FORMAT);
+  EXPECT_FALSE(sparams.grammar.grammar.empty());
+  EXPECT_EQ(sparams.json_schema, sampling_config.grammar_schema);
+}

@@ -215,15 +215,18 @@ struct DecisionTaskMeta {
   /// @brief Kev: last prompt row, dot-producted with each marker.
   int32_t pointer = -1;
 
-  /// @brief Clef: one decision order value per prompt token.
-  std::vector<int32_t> order;
+  /// @brief Clef: pool span id of each prompt token (0 = not pooled).
+  std::vector<int32_t> span;
+
+  /// @brief Clef: llama_pool_span_type of span k at index k - 1.
+  std::vector<int32_t> span_types;
 
   /// @brief Clef: number of scored options.
   int32_t n_scores = 0;
 
   /// @brief Whether the readout needs the embeddings output.
   /// @note pointer/column are only meaningful together with markers.
-  bool needs_embeddings() const { return !markers.empty() || !order.empty(); }
+  bool needs_embeddings() const { return !markers.empty() || !span.empty(); }
 };
 
 /**

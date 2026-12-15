@@ -9,7 +9,7 @@ find_package(Threads REQUIRED)
 FetchContent_Declare(
   llama
   GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
-  GIT_TAG        v1.1.0
+  GIT_TAG        v1.1.1
   GIT_SHALLOW    FALSE
 )
 
@@ -251,6 +251,14 @@ install(
     ${llama_SOURCE_DIR}/models/templates/
   DESTINATION share/${PROJECT_NAME}/models/templates
   FILES_MATCHING PATTERN "*.jinja"
+)
+
+# The pool span readout used by decision models lives in the staging API.
+install(
+  FILES
+    ${llama_SOURCE_DIR}/src/llama-ext.h
+    ${llama_SOURCE_DIR}/src/llama-arch.h
+  DESTINATION include
 )
 
 set(INSTALL_TARGETS 

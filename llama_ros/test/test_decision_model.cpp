@@ -112,6 +112,20 @@ TEST(DecisionModelTest, ChoiceOptionsSortedForClef) {
   EXPECT_EQ(options[1].key, "red");
 }
 
+TEST(DecisionModelTest, ClefOmniUsesJointEmbeddingReadout) {
+  llama_ros::DecisionModelConfig config;
+  config.type = COMMON_DECISION_TYPE_CLEF_OMNI;
+  config.n_options_max = 255;
+  config.noul_true_first = true;
+  config.choice_sorted = true;
+  config.supports_images = true;
+  llama_ros::DecisionModel model(config, test_template());
+
+  EXPECT_TRUE(model.is_joint());
+  EXPECT_TRUE(model.needs_embeddings());
+  EXPECT_TRUE(model.supports_images());
+}
+
 TEST(DecisionModelTest, RenderIncludesOptionsAndImages) {
   llama_ros::DecisionModel model(label_config(), test_template());
   auto q = choice_question();
@@ -390,7 +404,7 @@ TEST(DecisionModelTest, TemperatureBucketWins) {
   EXPECT_LT(p0, 0.75f);
 }
 
-TEST(DecisionModelTest, SplitJointPromptAssignsOrders) {
+TEST(DecisionModelTest, SplitJointPromptAssignsSpanTypes) {
   llama_ros::DecisionQuestion q;
   q.id = "0";
   q.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -420,7 +434,7 @@ TEST(DecisionModelTest, SplitJointPromptRejectsExtraQuestion) {
                std::runtime_error);
 }
 
-TEST(DecisionModelTest, SplitJointPromptOrdersNoulAndScore) {
+TEST(DecisionModelTest, SplitJointPromptTypesNoulAndScore) {
   llama_ros::DecisionQuestion noul;
   noul.id = "0";
   noul.type = llama_ros::DECISION_QUESTION_NOUL;

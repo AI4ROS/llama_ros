@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <gtest/gtest.h>
+#include <llama-ext.h>
 #include <memory>
 #include <string>
 #include <thread>
@@ -468,7 +469,7 @@ TEST_F(LlamaEnvDecisionTest, AnswersAllQuestionTypes) {
   EXPECT_TRUE(results[2].is_ok()) << results[2].error();
 }
 
-TEST_F(LlamaDecisionTest, ClefJointFillAssignsOrders) {
+TEST_F(LlamaDecisionTest, ClefJointFillAssignsSpans) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF;
   config.n_options_max = 255;
@@ -492,12 +493,17 @@ TEST_F(LlamaDecisionTest, ClefJointFillAssignsOrders) {
   model.fill_task_joint(llama->get_vocab(), {question}, prompt, 0, tokens,
                         meta);
   EXPECT_EQ(meta.n_scores, 2);
-  ASSERT_EQ(meta.order.size(), tokens.size());
-  EXPECT_NE(std::find(meta.order.begin(), meta.order.end(), 2),
-            meta.order.end());
-  EXPECT_EQ(std::count(meta.order.begin(), meta.order.end(), 4), 2);
+  ASSERT_EQ(meta.span.size(), tokens.size());
+  ASSERT_EQ(meta.span_types.size(), 3u);
+  EXPECT_EQ(meta.span_types[0], LLAMA_POOL_SPAN_TYPE_DECISION_QUESTION_CHOICE);
+  EXPECT_EQ(std::count(meta.span_types.begin(), meta.span_types.end(),
+                       LLAMA_POOL_SPAN_TYPE_DECISION_OPTION),
+            2);
+  EXPECT_NE(std::find(meta.span.begin(), meta.span.end(), 1), meta.span.end());
+  EXPECT_NE(std::find(meta.span.begin(), meta.span.end(), 2), meta.span.end());
+  EXPECT_NE(std::find(meta.span.begin(), meta.span.end(), 3), meta.span.end());
 
-  // mixed path: the head entries stay at order 0 and are preserved
+  // mixed path: the head entries stay at span 0 and are preserved
   std::vector<llama_token> mixed_tokens = {11, 12, 13};
   llama_ros::DecisionTaskMeta mixed_meta;
   model.fill_task_joint(llama->get_vocab(), {question}, prompt, 1, mixed_tokens,
@@ -506,9 +512,9 @@ TEST_F(LlamaDecisionTest, ClefJointFillAssignsOrders) {
   EXPECT_EQ(mixed_tokens[0], 11);
   EXPECT_EQ(mixed_tokens[1], 12);
   EXPECT_EQ(mixed_tokens[2], 13);
-  ASSERT_EQ(mixed_meta.order.size(), mixed_tokens.size());
-  EXPECT_EQ(mixed_meta.order[0], 0);
-  EXPECT_EQ(mixed_meta.order[1], 0);
-  EXPECT_EQ(mixed_meta.order[2], 0);
+  ASSERT_EQ(mixed_meta.span.size(), mixed_tokens.size());
+  EXPECT_EQ(mixed_meta.span[0], 0);
+  EXPECT_EQ(mixed_meta.span[1], 0);
+  EXPECT_EQ(mixed_meta.span[2], 0);
   EXPECT_EQ(mixed_meta.n_scores, 2);
 }
