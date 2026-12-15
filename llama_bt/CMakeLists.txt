@@ -136,7 +136,24 @@ install(FILES llama_tree_nodes.xml DESTINATION share/${PROJECT_NAME})
 # ###########
 if(BUILD_TESTING)
   find_package(ament_cmake_clang_format REQUIRED)
-  ament_clang_format(CONFIG_FILE .clang-format)
+
+  # Rolling distributions can pair ament_clang_format with an older ament_lint
+  # that lacks modules the linter imports. Probe the executable before
+  # registering the test so an upstream packaging mismatch does not fail the
+  # build.
+  find_program(AMENT_CLANG_FORMAT_EXECUTABLE ament_clang_format)
+  execute_process(
+    COMMAND ${AMENT_CLANG_FORMAT_EXECUTABLE} --help
+    RESULT_VARIABLE AMENT_CLANG_FORMAT_PROBE
+    OUTPUT_QUIET
+    ERROR_QUIET)
+  if(AMENT_CLANG_FORMAT_PROBE EQUAL 0)
+    ament_clang_format(CONFIG_FILE .clang-format)
+  else()
+    message(WARNING
+      "ament_clang_format is not usable (check ament_lint compatibility); "
+      "skipping the clang_format test")
+  endif()
 
   # the following line skips the linter which checks for copyrights
   set(ament_cmake_copyright_FOUND TRUE)
