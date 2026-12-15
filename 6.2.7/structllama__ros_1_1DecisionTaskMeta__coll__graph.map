@@ -1,0 +1,7 @@
+<map id="llama_ros::DecisionTaskMeta" name="llama_ros::DecisionTaskMeta">
+<area shape="rect" id="Node000001" title="Where to read the model output of each option, mirroring upstream server_task::decision." alt="" coords="50,158,241,183"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,129,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="87,58,141,156,137,159,83,61"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="153,13,296,38"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,54,175,135,158,159,153,156,170,132,211,51"/>
+</map>
