@@ -94,11 +94,13 @@ The following tables list all the ROS 2 parameters available when launching `lla
 
 ## Multimodal (`multimodal.*`)
 
-| Param                              | Type    | Default | Description                                        |
-| ---------------------------------- | ------- | ------- | -------------------------------------------------- |
-| `multimodal.image_min_tokens`      | `int32` | `-1`    | Minimum number of tokens per image (`-1` for auto) |
-| `multimodal.image_max_tokens`      | `int32` | `-1`    | Maximum number of tokens per image (`-1` for auto) |
-| `multimodal.mtmd_batch_max_tokens` | `int32` | `1024`  | Maximum batch tokens for multimodal data           |
+| Param                              | Type    | Default | Description                                                                                                        |
+| ---------------------------------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `multimodal.image_min_tokens`      | `int32` | `-1`    | Minimum number of tokens per image (`-1` for auto)                                                                 |
+| `multimodal.image_max_tokens`      | `int32` | `-1`    | Maximum number of tokens per image (`-1` for auto)                                                                 |
+| `multimodal.mtmd_batch_max_tokens` | `int32` | `1024`  | Maximum batch tokens for multimodal data                                                                           |
+| `multimodal.audio_resample_sinc`   | `bool`  | `false` | Resample audio input with a windowed sinc filter (torchaudio-compatible) instead of miniaudio linear interpolation |
+| `multimodal.video_no_pixel_aspect` | `bool`  | `false` | Size video frames from the stored dimensions instead of applying the pixel aspect ratio                            |
 
 ## Memory (`memory.*`)
 
@@ -283,15 +285,16 @@ Used with `speculative.type: ngram-cache`. Self-speculative decoding with a 3-le
 
 ## Prompt & Chat (`prompt.*`)
 
-| Param                       | Type       | Default | Description                                                               |
-| --------------------------- | ---------- | ------- | ------------------------------------------------------------------------- |
-| `prompt.prefix`             | `string`   | `""`    | Text prepended to every user prompt                                       |
-| `prompt.suffix`             | `string`   | `""`    | Text appended to every user prompt                                        |
-| `prompt.system_prompt`      | `string`   | `""`    | Initial system prompt                                                     |
-| `prompt.system_prompt_file` | `string`   | `""`    | Path to a file containing the system prompt                               |
-| `prompt.system_prompt_type` | `string`   | `""`    | System prompt type (loads from a predefined YAML in `llama_ros/prompts/`) |
-| `prompt.chat_template_file` | `string`   | `""`    | Path to a Jinja chat template file                                        |
-| `prompt.stopping_words`     | `string[]` | `[]`    | List of words/tokens that stop generation                                 |
+| Param                       | Type       | Default | Description                                                                                                 |
+| --------------------------- | ---------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `prompt.prefix`             | `string`   | `""`    | Text prepended to every user prompt                                                                         |
+| `prompt.suffix`             | `string`   | `""`    | Text appended to every user prompt                                                                          |
+| `prompt.system_prompt`      | `string`   | `""`    | Initial system prompt                                                                                       |
+| `prompt.system_prompt_file` | `string`   | `""`    | Path to a file containing the system prompt                                                                 |
+| `prompt.system_prompt_type` | `string`   | `""`    | System prompt type (loads from a predefined YAML in `llama_ros/prompts/`)                                   |
+| `prompt.chat_template_file` | `string`   | `""`    | Path to a Jinja chat template file                                                                          |
+| `prompt.chat_input_special` | `bool`     | `true`  | Parse special tokens from user chat input messages; when false, special tokens in user input are plain text |
+| `prompt.stopping_words`     | `string[]` | `[]`    | List of words/tokens that stop generation                                                                   |
 
 ## LoRA Adapters (`lora.*`)
 

@@ -41,8 +41,9 @@ LlavaNode::LlavaNode() : llama_ros::LlamaNode() {}
 
 void LlavaNode::create_llama() {
   this->shutting_down_.store(false);
-  this->llama =
-      std::make_unique<Llava>(this->params.params, this->params.system_prompt);
+  this->llama = std::make_unique<Llava>(
+      this->params.params, this->params.system_prompt,
+      this->params.audio_resample_sinc, this->params.video_no_pixel_aspect);
 
   this->run_loop_thread_ = std::thread([this]() {
     try {

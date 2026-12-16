@@ -738,7 +738,8 @@ std::vector<std::pair<std::string, int32_t>> DecisionModel::split_joint_prompt(
 void DecisionModel::fill_task_joint(
     const llama_vocab *vocab, const std::vector<DecisionQuestion> &questions,
     const std::string &prompt, size_t head_end,
-    std::vector<llama_token> &tokens, DecisionTaskMeta &meta) const {
+    std::vector<llama_token> &tokens, DecisionTaskMeta &meta,
+    uint32_t n_spans_max) const {
 
   const auto pieces = split_joint_prompt(prompt, questions);
   if (head_end > pieces.size()) {
@@ -773,6 +774,12 @@ void DecisionModel::fill_task_joint(
     if (type == LLAMA_POOL_SPAN_TYPE_DECISION_OPTION) {
       meta.n_scores++;
     }
+  }
+
+  if (n_spans_max > 0 && meta.span_types.size() > n_spans_max) {
+    throw std::invalid_argument(
+        string_format("too many questions and options (%zu), the maximum is %u",
+                      meta.span_types.size(), n_spans_max));
   }
 
   size_t n_options = 0;

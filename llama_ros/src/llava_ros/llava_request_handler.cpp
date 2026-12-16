@@ -114,22 +114,74 @@ void LlavaChatCompletionRequestHandler::handle(
   slot->chat_fed_len = 0;
   slot->chat_finished = false;
 
-  std::string prompt_str = slot->chat_session.prompt().str();
+  const bool chat_input_special = this->llava_->params.chat_input_special;
   if (this->llava_->mtmd_ctx == nullptr) {
-    slot->prompt_tokens =
-        common_tokenize(this->llava_->get_vocab(), prompt_str, true, true);
+    slot->prompt_tokens = llama_utils::tokenize_chat_prompt(
+        this->llava_->get_vocab(), slot->chat_session, chat_input_special);
   } else {
-    mtmd_input_text inp_txt = {
-        prompt_str.c_str(),
-        prompt_str.size(),
-        /* add_special */ true,
-        /* parse_special */ true,
+    const common_chat_prompt prompt =
+        chat_input_special
+            ? common_chat_prompt(slot->chat_session.prompt().str())
+            : slot->chat_session.prompt();
+    const std::string marker = slot->chat_session.media_marker().empty()
+                                   ? mtmd_default_marker()
+                                   : slot->chat_session.media_marker();
+
+    struct segment {
+      std::string text;
+      bool is_input;
+      bool is_media;
     };
-    mtmd::input_chunks chunks(mtmd_input_chunks_init());
+    std::vector<segment> segments;
+    for (const auto &part : prompt.parts) {
+      size_t start = 0;
+      if (!marker.empty()) {
+        size_t pos;
+        while ((pos = part.text.find(marker, start)) != std::string::npos) {
+          if (pos > start) {
+            segments.push_back(
+                {part.text.substr(start, pos - start), part.is_input(), false});
+          }
+          segments.push_back({"", false, true});
+          start = pos + marker.size();
+        }
+      }
+      if (start < part.text.size()) {
+        segments.push_back({part.text.substr(start), part.is_input(), false});
+      }
+    }
+
+    const size_t n_media =
+        std::count_if(segments.begin(), segments.end(),
+                      [](const segment &s) { return s.is_media; });
     auto bitmaps_c_ptr = this->llava_->bitmaps.c_ptr();
-    int32_t tokenized =
-        mtmd_tokenize(this->llava_->mtmd_ctx, chunks.ptr.get(), &inp_txt,
-                      bitmaps_c_ptr.data(), bitmaps_c_ptr.size());
+    if (n_media != bitmaps_c_ptr.size()) {
+      throw std::runtime_error("number of media markers in the prompt (" +
+                               std::to_string(n_media) +
+                               ") does not match number of media files (" +
+                               std::to_string(bitmaps_c_ptr.size()) + ")");
+    }
+
+    std::vector<mtmd_input_text> texts(segments.size());
+    std::vector<mtmd_input_part> parts(segments.size());
+    std::vector<const mtmd_input_part *> parts_ptr(segments.size());
+    size_t i_bitmap = 0;
+    for (size_t i = 0; i < segments.size(); ++i) {
+      if (segments[i].is_media) {
+        parts[i] = {nullptr, bitmaps_c_ptr[i_bitmap++]};
+      } else {
+        texts[i] = {segments[i].text.data(), segments[i].text.size(),
+                    /* add_special */ false,
+                    /* parse_special */ !segments[i].is_input};
+        parts[i] = {&texts[i], nullptr};
+      }
+      parts_ptr[i] = &parts[i];
+    }
+
+    mtmd::input_chunks chunks(mtmd_input_chunks_init());
+    int32_t tokenized = mtmd_tokenize_from_parts(
+        this->llava_->mtmd_ctx, chunks.ptr.get(), parts_ptr.data(),
+        parts_ptr.size(), /* add_special */ true);
     if (tokenized != 0) {
       throw std::runtime_error("Failed to tokenize prompt");
     }

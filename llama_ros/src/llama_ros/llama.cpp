@@ -253,12 +253,22 @@ Llama::Llama(const common_params &params, std::string system_prompt,
     throw std::runtime_error("Unable to load model");
   }
 
+  this->is_enc_dec_ = llama_model_has_encoder(this->model) &&
+                      llama_model_has_decoder(this->model);
+  if (this->is_enc_dec_ && this->params.n_parallel != 1) {
+    LLAMA_LOG_ERROR("Encoder-decoder models only support one slot; set "
+                    "context.n_parallel to 1");
+    throw std::runtime_error(
+        "Encoder-decoder models only support one slot; set context.n_parallel "
+        "to 1");
+  }
+
   // Context checkpoints are only useful when partial seq_rm is unsupported or
   // the model uses SWA (mirrors llama.cpp server-context.cpp). Note that
   // common_context_can_seq_rm() clears the context memory, so query it once.
   const auto seq_rm_type = common_context_can_seq_rm(this->ctx);
   this->partial_seq_removal_ = seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART;
-  if (this->params.n_ctx_checkpoints > 0) {
+  if (this->params.n_ctx_checkpoints > 0 && !this->is_enc_dec_) {
     this->checkpoints_enabled_ =
         seq_rm_type != COMMON_CONTEXT_SEQ_RM_TYPE_PART ||
         llama_model_n_swa(this->model) > 0;
@@ -399,15 +409,9 @@ Llama::~Llama() {
     this->speculative_ = nullptr;
   }
 
-  if (this->ctx_dft_ != nullptr) {
-    llama_free(this->ctx_dft_);
-    this->ctx_dft_ = nullptr;
-  }
-
-  if (this->model_dft_ != nullptr) {
-    llama_model_free(this->model_dft_);
-    this->model_dft_ = nullptr;
-  }
+  this->spec_init_.reset();
+  this->ctx_dft_ = nullptr;
+  this->model_dft_ = nullptr;
 
   for (ServerSlot &slot : this->server_slots) {
     if (slot.sampler != nullptr) {
@@ -806,7 +810,8 @@ void Llama::cancel() {
 bool Llama::supports_precompute() const {
   return this->params.n_parallel == 1 && this->params.cache_prompt &&
          !this->params.embedding && this->params.mmproj.path.empty() &&
-         !this->is_speculative() && !llama_model_is_recurrent(this->model) &&
+         !this->is_speculative() && !this->is_enc_dec_ &&
+         !llama_model_is_recurrent(this->model) &&
          !llama_model_is_hybrid(this->model) && this->partial_seq_removal_ &&
          llama_model_n_swa(this->model) == 0;
 }
@@ -1256,7 +1261,8 @@ void Llama::prepare_joint_decision_slot(
   std::vector<llama_token> tokens;
   DecisionTaskMeta meta;
   this->decision_model_->fill_task_joint(this->get_vocab(), questions, prompt,
-                                         0, tokens, meta);
+                                         0, tokens, meta,
+                                         llama_n_spans_max(this->ctx));
 
   if (tokens.size() >
       (size_t)std::min(llama_n_batch(this->ctx), llama_n_ubatch(this->ctx))) {
@@ -1707,7 +1713,7 @@ bool Llama::try_load_prompt_cache(ServerSlot &slot,
                                   const std::vector<llama_token> &prompt_tokens,
                                   size_t &reused) {
   if (this->prompt_cache_ == nullptr || !this->prompt_cache_->enabled() ||
-      !slot.map_pos_to_media.empty()) {
+      this->is_enc_dec_ || !slot.map_pos_to_media.empty()) {
     return false;
   }
 
@@ -1764,7 +1770,7 @@ bool Llama::try_load_prompt_cache(ServerSlot &slot,
 
 void Llama::save_prompt_to_cache(ServerSlot &slot) {
   if (this->prompt_cache_ == nullptr || !this->prompt_cache_->enabled() ||
-      slot.task_type != SERVER_TASK_TYPE_COMPLETION ||
+      this->is_enc_dec_ || slot.task_type != SERVER_TASK_TYPE_COMPLETION ||
       !slot.map_pos_to_media.empty() || !slot.kv_positions_valid ||
       slot.n_kv_cache <= 0 || slot.kv_cached_tokens.empty()) {
     return;
@@ -2069,74 +2075,41 @@ void Llama::init_speculative() {
       spec_params.types.begin(), spec_params.types.end(),
       [](auto t) { return t == COMMON_SPECULATIVE_TYPE_DRAFT_MTP; });
 
-  if (has_draft) {
-    // Start from a full copy of target params to inherit n_ctx, flash_attn,
-    // and other settings; then override draft-specific fields.
-    // Mirrors server-context.cpp draft model initialization.
-    auto params_dft = this->params;
-    params_dft.model = spec_params.draft.mparams;
-    params_dft.n_gpu_layers = spec_params.draft.n_gpu_layers;
-    params_dft.cache_type_k = spec_params.draft.cache_type_k;
-    params_dft.cache_type_v = spec_params.draft.cache_type_v;
-    if (spec_params.draft.n_ubatch > 0) {
-      params_dft.n_ubatch = spec_params.draft.n_ubatch;
-    }
-    // the MoE expert cache is only used by the target context
-    params_dft.moe_cache_size = 0;
-    if (spec_params.draft.cpuparams.n_threads > 0) {
-      params_dft.cpuparams = spec_params.draft.cpuparams;
-      params_dft.cpuparams_batch = spec_params.draft.cpuparams_batch;
-    }
-
-    LLAMA_LOG_INFO("Loading draft model: %s", params_dft.model.path.c_str());
-    auto mparams_dft = common_model_params_to_llama(params_dft);
-    this->model_dft_ =
-        llama_model_load_from_file(params_dft.model.path.c_str(), mparams_dft);
-    if (this->model_dft_ == nullptr) {
-      LLAMA_LOG_ERROR("Failed to load draft model '%s', speculative decoding "
-                      "will be disabled",
-                      params_dft.model.path.c_str());
-      return;
-    }
-
-    auto cparams_dft = common_context_params_to_llama(params_dft);
-    if (is_mtp) {
-      cparams_dft.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
-    }
-
-    cparams_dft.n_rs_seq = 0;
-    this->ctx_dft_ = llama_init_from_model(this->model_dft_, cparams_dft);
-    if (this->ctx_dft_ == nullptr) {
-      LLAMA_LOG_ERROR("Failed to create draft context, speculative decoding "
-                      "will be disabled");
-      llama_model_free(this->model_dft_);
-      this->model_dft_ = nullptr;
-      return;
-    }
-
-    if (spec_params.types[0] == COMMON_SPECULATIVE_TYPE_NONE) {
-      spec_params.types = {COMMON_SPECULATIVE_TYPE_DRAFT_SIMPLE};
-    }
-
-  } else if (is_mtp) {
-    // MTP heads are embedded in the main model GGUF; create a dedicated MTP
-    // context from it (mirrors server-context.cpp).
-    LLAMA_LOG_INFO("Creating MTP context from main model "
-                   "(no separate draft model)");
-    auto cparams_mtp = common_context_params_to_llama(this->params);
-    cparams_mtp.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
-    cparams_mtp.n_rs_seq = 0;
-    // the MoE expert cache is only used by the target context
-    cparams_mtp.moe_cache_size = 0;
-    this->ctx_dft_ = llama_init_from_model(this->model, cparams_mtp);
-    if (this->ctx_dft_ == nullptr) {
-      LLAMA_LOG_ERROR("Failed to create MTP context, speculative decoding "
-                      "will be disabled");
-      return;
-    }
+  if (has_draft && spec_params.types.size() == 1 &&
+      spec_params.types[0] == COMMON_SPECULATIVE_TYPE_NONE) {
+    spec_params.types = {COMMON_SPECULATIVE_TYPE_DRAFT_SIMPLE};
   }
 
-  if (this->ctx_dft_ != nullptr) {
+  if (has_draft || is_mtp) {
+    // Let llama.cpp derive the draft params from the target params and own the
+    // draft model/context. This also wires ctx_other so the draft shares the
+    // target's compute buffers (llama.cpp v1.2.0).
+    auto params_dft = common_base_params_to_speculative(this->params);
+    if (has_draft) {
+      LLAMA_LOG_INFO("Loading draft model: %s", params_dft.model.path.c_str());
+    } else {
+      LLAMA_LOG_INFO("Creating MTP context from main model "
+                     "(no separate draft model)");
+    }
+
+    try {
+      this->spec_init_ = common_speculative_init_from_params(
+          params_dft, this->model, this->ctx);
+    } catch (const std::exception &e) {
+      LLAMA_LOG_ERROR("Failed to initialize speculative decoding context: %s",
+                      e.what());
+      this->spec_init_.reset();
+      return;
+    }
+
+    if (!this->spec_init_ || this->spec_init_->context() == nullptr) {
+      LLAMA_LOG_ERROR("Failed to initialize speculative decoding context");
+      this->spec_init_.reset();
+      return;
+    }
+
+    this->model_dft_ = this->spec_init_->model();
+    this->ctx_dft_ = this->spec_init_->context();
     spec_params.draft.ctx_tgt = this->ctx;
     spec_params.draft.ctx_dft = this->ctx_dft_;
   }
@@ -2146,14 +2119,9 @@ void Llama::init_speculative() {
 
   if (this->speculative_ == nullptr) {
     LLAMA_LOG_ERROR("Failed to initialize speculative decoder");
-    if (this->ctx_dft_ != nullptr) {
-      llama_free(this->ctx_dft_);
-      this->ctx_dft_ = nullptr;
-    }
-    if (this->model_dft_ != nullptr) {
-      llama_model_free(this->model_dft_);
-      this->model_dft_ = nullptr;
-    }
+    this->spec_init_.reset();
+    this->ctx_dft_ = nullptr;
+    this->model_dft_ = nullptr;
     return;
   }
 
@@ -2516,9 +2484,9 @@ void Llama::run_loop() {
 
           // Reuse the KV-cached prefix when allowed; fall back to a full wipe
           // when the prompt diverges or caching is disabled for this slot.
-          const bool caching_allowed = this->params.cache_prompt &&
-                                       slot.cache_prompt &&
-                                       !this->is_speculative();
+          const bool caching_allowed =
+              this->params.cache_prompt && slot.cache_prompt &&
+              !this->is_speculative() && !this->is_enc_dec_;
           auto *mem = llama_get_memory(this->ctx);
 
           size_t reused = 0;

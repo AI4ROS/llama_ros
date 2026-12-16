@@ -9,7 +9,7 @@ find_package(Threads REQUIRED)
 FetchContent_Declare(
   llama
   GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
-  GIT_TAG        v1.1.1
+  GIT_TAG        v1.2.0
   GIT_SHALLOW    FALSE
 )
 
@@ -146,6 +146,7 @@ add_library(mtmd
   ${llama_SOURCE_DIR}/tools/mtmd/models/yue2-gen.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/voxcpm2-gen.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/voxcpm2-spkenc.cpp
+  ${llama_SOURCE_DIR}/tools/mtmd/models/reverb.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/snake-vae.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/music3-gen.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/zonos3-spkenc.cpp
@@ -166,6 +167,7 @@ add_library(mtmd
   ${llama_SOURCE_DIR}/tools/mtmd/models/llama4.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/llava.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/magevl.cpp
+  ${llama_SOURCE_DIR}/tools/mtmd/models/fish-rt-a.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/mimo-audio.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/mimovl.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/minicpmv.cpp
@@ -179,6 +181,7 @@ add_library(mtmd
   ${llama_SOURCE_DIR}/tools/mtmd/models/nemotron-transcribe.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/paddleocr.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/parakeet.cpp
+  ${llama_SOURCE_DIR}/tools/mtmd/models/cohere-asr-v2.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/pixtral.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/qwen2vl.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/sensenova-u1.cpp
@@ -223,7 +226,7 @@ target_link_libraries(mtmd
     Threads::Threads
     vendor::hash
     vendor::miniaudio
-    vendor::stb
+    vendor::wuffs
     vendor::sheredom
 )
 

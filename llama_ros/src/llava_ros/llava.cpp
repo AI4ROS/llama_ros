@@ -23,6 +23,8 @@
 #include <cassert>
 #include <cmath>
 
+#include <llama-ext.h>
+
 #include "base64.hpp"
 #include "common.h"
 
@@ -34,8 +36,11 @@
 
 using namespace llava_ros;
 
-Llava::Llava(const common_params &params, std::string system_prompt)
-    : llama_ros::Llama(params, system_prompt, false) {
+Llava::Llava(const common_params &params, std::string system_prompt,
+             bool audio_resample_sinc, bool video_no_pixel_aspect)
+    : llama_ros::Llama(params, system_prompt, false),
+      audio_resample_sinc_(audio_resample_sinc),
+      video_no_pixel_aspect_(video_no_pixel_aspect) {
 
   if (this->params.no_mmproj) {
     LLAMA_LOG_WARN("Multimodal projector disabled (mmproj.disabled), running "
@@ -125,9 +130,11 @@ bool Llava::load_mtmd(std::vector<uint8_t> buf, bool is_placeholder) {
 
   LLAMA_LOG_INFO("Loading mtmd...");
 
+  mtmd_helper_init_opt init_opt = mtmd_helper_init_opt_default();
+  init_opt.audio_resample_sinc = this->audio_resample_sinc_;
+  init_opt.video_params.no_pixel_aspect = this->video_no_pixel_aspect_;
   auto wrapper = mtmd_helper_bitmap_init_from_buf(
-      this->mtmd_ctx, buf.data(), buf.size(), is_placeholder,
-      mtmd_helper_init_opt_default());
+      this->mtmd_ctx, buf.data(), buf.size(), is_placeholder, init_opt);
 
   if (!wrapper.bitmap) {
     LLAMA_LOG_ERROR("Can't load mtmd");
@@ -360,7 +367,8 @@ void Llava::prepare_joint_decision_slot(
 
   llama_ros::DecisionTaskMeta meta;
   this->decision_model_->fill_task_joint(this->get_vocab(), questions, prompt,
-                                         head_end, slot->prompt_tokens, meta);
+                                         head_end, slot->prompt_tokens, meta,
+                                         llama_n_spans_max(this->ctx));
 
   if (slot->prompt_tokens.size() >
       (size_t)std::min(llama_n_batch(this->ctx), llama_n_ubatch(this->ctx))) {

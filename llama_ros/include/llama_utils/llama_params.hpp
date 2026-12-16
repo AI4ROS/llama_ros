@@ -46,6 +46,18 @@ struct LlamaParams {
    * @brief Common parameters for configuring the Llama system.
    */
   common_params params;
+
+  /**
+   * @brief Resample audio input with a windowed sinc filter instead of the
+   * miniaudio linear resampler.
+   */
+  bool audio_resample_sinc = false;
+
+  /**
+   * @brief Size video frames from their stored dimensions instead of applying
+   * the pixel aspect ratio.
+   */
+  bool video_no_pixel_aspect = false;
 };
 
 /**

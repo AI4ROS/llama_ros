@@ -187,6 +187,12 @@ void llama_utils::declare_llama_params(
                                         {"mtmd_batch_max_tokens", 1024},
                                     });
 
+  node->declare_parameters<bool>("multimodal",
+                                 {
+                                     {"audio_resample_sinc", false},
+                                     {"video_no_pixel_aspect", false},
+                                 });
+
   // Memory parameters (memory.*)
   node->declare_parameters<std::string>("memory", {
                                                       {"load_mode", "auto"},
@@ -239,6 +245,8 @@ void llama_utils::declare_llama_params(
                                             {"system_prompt_type", ""},
                                             {"chat_template_file", ""},
                                         });
+
+  node->declare_parameter<bool>("prompt.chat_input_special", true);
 
   node->declare_parameter<std::vector<std::string>>(
       "prompt.stopping_words", std::vector<std::string>({}));
@@ -729,6 +737,10 @@ LlamaParams llama_utils::get_llama_params(
                       params.params.image_max_tokens);
   node->get_parameter("multimodal.mtmd_batch_max_tokens",
                       params.params.mtmd_batch_max_tokens);
+  node->get_parameter("multimodal.audio_resample_sinc",
+                      params.audio_resample_sinc);
+  node->get_parameter("multimodal.video_no_pixel_aspect",
+                      params.video_no_pixel_aspect);
 
   // ============================================================
   // Memory parameters (memory.*)
@@ -820,6 +832,8 @@ LlamaParams llama_utils::get_llama_params(
   // ============================================================
   // Prompt & chat parameters (prompt.*)
   // ============================================================
+  node->get_parameter("prompt.chat_input_special",
+                      params.params.chat_input_special);
   node->get_parameter("prompt.prefix", params.params.input_prefix);
   node->get_parameter("prompt.suffix", params.params.input_suffix);
   node->get_parameter("prompt.stopping_words", stopping_words);

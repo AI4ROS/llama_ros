@@ -125,6 +125,33 @@ common_chat_templates_inputs llama_utils::parse_chat_completions_goal(
   return inputs;
 }
 
+std::vector<llama_token>
+llama_utils::tokenize_chat_prompt(const llama_vocab *vocab,
+                                  const common_chat_session &session,
+                                  bool chat_input_special) {
+  // With chat_input_special the whole prompt is one template part, so every
+  // special token is parsed; otherwise user input parts keep their mark and
+  // special tokens inside them are tokenized as plain text.
+  const common_chat_prompt prompt =
+      chat_input_special ? common_chat_prompt(session.prompt().str())
+                         : session.prompt();
+
+  std::vector<llama_token> tokens;
+  if (llama_vocab_get_add_bos(vocab)) {
+    tokens.push_back(llama_vocab_bos(vocab));
+  }
+  for (const auto &part : prompt.parts) {
+    const auto part_tokens =
+        common_tokenize(vocab, part.text, /* add_special= */ false,
+                        /* parse_special= */ !part.is_input());
+    tokens.insert(tokens.end(), part_tokens.begin(), part_tokens.end());
+  }
+  if (llama_vocab_get_add_eos(vocab)) {
+    tokens.push_back(llama_vocab_eos(vocab));
+  }
+  return tokens;
+}
+
 bool llama_utils::has_empty_thinking_block(
     const std::string &generation_prompt) {
   constexpr const char *thinking_start = "<think>";

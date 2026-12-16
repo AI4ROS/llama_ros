@@ -248,8 +248,9 @@ void ChatCompletionRequestHandler::handle(
     common_sampler_free(slot->sampler);
   }
 
-  slot->prompt_tokens = common_tokenize(
-      this->llama_->get_ctx(), slot->chat_session.prompt().str(), false, true);
+  slot->prompt_tokens = llama_utils::tokenize_chat_prompt(
+      this->llama_->get_vocab(), slot->chat_session,
+      this->llama_->params.chat_input_special);
   slot->sampler =
       common_sampler_init(this->llama_->get_model(), slot->params.sampling);
   slot->stream_callback = callback;

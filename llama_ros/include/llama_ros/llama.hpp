@@ -503,6 +503,13 @@ public:
    */
   bool is_speculative() const { return this->speculative_ != nullptr; }
 
+  /**
+   * @brief Checks whether the loaded model is an encoder-decoder model.
+   *
+   * @return True if the model has both an encoder and a decoder.
+   */
+  bool is_encoder_decoder() const { return this->is_enc_dec_; }
+
   /// @brief Whether evaluate-only requests can safely retain this context.
   bool supports_precompute() const;
 
@@ -838,6 +845,9 @@ protected:
   /// @brief Cached capability; probing seq_rm itself clears the context memory.
   bool partial_seq_removal_ = false;
 
+  /// @brief Whether the loaded model uses both an encoder and a decoder.
+  bool is_enc_dec_ = false;
+
   /**
    * @brief Creates a checkpoint for the slot when spacing and model allow it.
    */
@@ -958,6 +968,9 @@ protected:
 
   /// @brief Draft context for speculative decoding (nullptr if disabled).
   llama_context *ctx_dft_ = nullptr;
+
+  /// @brief Owner of the draft model/context created by llama.cpp.
+  common_speculative_init_result_ptr spec_init_;
 
   /**
    * @brief Initializes the speculative decoding system.

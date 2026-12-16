@@ -442,6 +442,29 @@ TEST_F(LlamaParamsTest, NewV110SpeculativeTypes) {
 }
 
 /**
+ * @brief Test that verifies the new llama.cpp v1.2.0 parameters and their
+ * mapping.
+ */
+TEST_F(LlamaParamsTest, NewV120Parameters) {
+  // Declared with the upstream defaults
+  EXPECT_TRUE(node->get_parameter("prompt.chat_input_special").as_bool());
+  EXPECT_FALSE(node->get_parameter("multimodal.audio_resample_sinc").as_bool());
+  EXPECT_FALSE(
+      node->get_parameter("multimodal.video_no_pixel_aspect").as_bool());
+
+  node->set_parameter(rclcpp::Parameter("prompt.chat_input_special", false));
+  node->set_parameter(
+      rclcpp::Parameter("multimodal.audio_resample_sinc", true));
+  node->set_parameter(
+      rclcpp::Parameter("multimodal.video_no_pixel_aspect", true));
+
+  llama_utils::LlamaParams params = llama_utils::get_llama_params(node);
+  EXPECT_FALSE(params.params.chat_input_special);
+  EXPECT_TRUE(params.audio_resample_sinc);
+  EXPECT_TRUE(params.video_no_pixel_aspect);
+}
+
+/**
  * @brief Test that verifies the v1.1.1 JSON schema is kept for chat parsing.
  */
 TEST_F(LlamaParamsTest, JsonSchemaIsKeptForChatParsing) {

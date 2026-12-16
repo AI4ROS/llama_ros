@@ -166,6 +166,23 @@ common_chat_templates_inputs parse_chat_completions_goal(
         goal);
 
 /**
+ * @brief Tokenizes a rendered chat prompt honoring the template/input marks.
+ *
+ * When @p chat_input_special is true the whole prompt is tokenized with
+ * special-token parsing enabled. Otherwise special tokens inside user input
+ * parts are tokenized as plain text.
+ *
+ * @param vocab The model vocabulary.
+ * @param session The chat session owning the rendered prompt.
+ * @param chat_input_special Whether to parse special tokens from user input.
+ * @return The prompt tokens, including BOS/EOS when the vocab adds them.
+ */
+std::vector<llama_token>
+tokenize_chat_prompt(const llama_vocab *vocab,
+                     const common_chat_session &session,
+                     bool chat_input_special);
+
+/**
  * @brief Checks whether a generation prompt contains an empty think block.
  *
  * Some chat templates prefill an empty reasoning block even when thinking is

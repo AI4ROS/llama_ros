@@ -518,3 +518,29 @@ TEST_F(LlamaDecisionTest, ClefJointFillAssignsSpans) {
   EXPECT_EQ(mixed_meta.span[2], 0);
   EXPECT_EQ(mixed_meta.n_scores, 2);
 }
+
+TEST_F(LlamaDecisionTest, ClefJointRejectsTooManySpans) {
+  llama_ros::DecisionModelConfig config;
+  config.type = COMMON_DECISION_TYPE_CLEF;
+  config.n_options_max = 255;
+  config.noul_true_first = true;
+  config.choice_sorted = true;
+  llama_ros::DecisionModel model(config, nullptr);
+
+  llama_ros::DecisionQuestion question;
+  question.id = "0";
+  question.type = llama_ros::DECISION_QUESTION_CHOICE;
+  question.instructions = "Pick one.";
+  question.keys = {"red", "blue"};
+
+  const std::string prompt =
+      "state<<clef:sep>><<clef:question>>Pick one."
+      "<<clef:sep>><<clef:option>>red<<clef:sep>><<clef:option>>blue";
+
+  std::vector<llama_token> tokens;
+  llama_ros::DecisionTaskMeta meta;
+  EXPECT_THROW(model.fill_task_joint(llama->get_vocab(), {question}, prompt, 0,
+                                     tokens, meta,
+                                     /* n_spans_max= */ 2),
+               std::invalid_argument);
+}

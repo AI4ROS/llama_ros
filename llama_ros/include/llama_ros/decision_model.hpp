@@ -292,14 +292,17 @@ public:
    * (0 for the text-only path).
    * @param tokens The token sequence: head entries in, full prompt out.
    * @param meta The readout metadata, modified in place.
-   * @throws std::invalid_argument When a question or option span is empty.
+   * @param n_spans_max Maximum number of spans accepted by the context
+   * (0 for no limit).
+   * @throws std::invalid_argument When a question or option span is empty or
+   * the number of spans exceeds @p n_spans_max.
    * @throws std::runtime_error On an unexpected prompt layout.
    */
   void fill_task_joint(const llama_vocab *vocab,
                        const std::vector<DecisionQuestion> &questions,
                        const std::string &prompt, size_t head_end,
-                       std::vector<llama_token> &tokens,
-                       DecisionTaskMeta &meta) const;
+                       std::vector<llama_token> &tokens, DecisionTaskMeta &meta,
+                       uint32_t n_spans_max = 0) const;
 
   /**
    * @brief Splits a joint prompt into pieces with their pool span type.

@@ -30,6 +30,7 @@
 
 #include "huggingface_hub.h"
 #include "llama_ros/llama.hpp"
+#include "llama_utils/chat_utils.hpp"
 #include "llama_utils/llama_params.hpp"
 
 /**
@@ -138,6 +139,47 @@ TEST_F(LlamaGenerationTest, CanGenerateSimpleCompletion) {
   std::transform(lower_content.begin(), lower_content.end(),
                  lower_content.begin(), ::tolower);
   EXPECT_NE(lower_content.find("paris"), std::string::npos);
+}
+
+/**
+ * @brief Test that chat input special tokens are only parsed when enabled.
+ */
+TEST_F(LlamaGenerationTest, ChatInputSpecialControlsTokenization) {
+  const llama_vocab *vocab = llama->get_vocab();
+  ASSERT_NE(vocab, nullptr);
+
+  const llama_token eos = llama_vocab_eos(vocab);
+  ASSERT_NE(eos, LLAMA_TOKEN_NULL);
+  const std::string eos_text = common_token_to_piece(vocab, eos, true);
+  ASSERT_FALSE(eos_text.empty());
+
+  const std::string template_source =
+      "{% for message in messages %}{{ message.role }}: {{ message.content "
+      "}}\n{% endfor %}{% if add_generation_prompt %}assistant:\n{% endif "
+      "%}";
+  auto templates =
+      common_chat_templates_init(llama->get_model(), template_source);
+
+  common_chat_templates_inputs inputs;
+  common_chat_msg message;
+  message.role = "user";
+  message.content = "hello " + eos_text;
+  inputs.messages = {message};
+  inputs.add_generation_prompt = true;
+  inputs.use_jinja = true;
+
+  auto session =
+      llama_utils::prepare_chat_session(templates.get(), vocab, inputs);
+
+  const auto safe_tokens =
+      llama_utils::tokenize_chat_prompt(vocab, session, false);
+  const auto special_tokens =
+      llama_utils::tokenize_chat_prompt(vocab, session, true);
+
+  const auto safe_eos = std::count(safe_tokens.begin(), safe_tokens.end(), eos);
+  const auto special_eos =
+      std::count(special_tokens.begin(), special_tokens.end(), eos);
+  EXPECT_EQ(special_eos, safe_eos + 1);
 }
 
 /**

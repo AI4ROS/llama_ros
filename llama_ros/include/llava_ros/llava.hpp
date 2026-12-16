@@ -57,8 +57,11 @@ public:
    *
    * @param params Common parameters for the llama.cpp.
    * @param system_prompt The system prompt to initialize the model's context.
+   * @param audio_resample_sinc Use windowed-sinc audio resampling.
+   * @param video_no_pixel_aspect Ignore the pixel aspect ratio for videos.
    */
-  Llava(const common_params &params, std::string system_prompt = {});
+  Llava(const common_params &params, std::string system_prompt = {},
+        bool audio_resample_sinc = false, bool video_no_pixel_aspect = false);
 
   /**
    * @brief Destroys the Llava instance.
@@ -196,6 +199,16 @@ protected:
    * multimodal.
    */
   mtmd_context *mtmd_ctx;
+
+  /**
+   * @brief Resample audio input with a windowed sinc filter.
+   */
+  bool audio_resample_sinc_ = false;
+
+  /**
+   * @brief Size video frames from their stored dimensions.
+   */
+  bool video_no_pixel_aspect_ = false;
 
   /**
    * @brief Processes a multimodal chunk for the given slot.
