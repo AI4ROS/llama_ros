@@ -15,6 +15,7 @@ cd llama_ros
 python3 -m pip install --upgrade pip || python3 -m pip install --break-system-packages --ignore-installed --upgrade pip
 pip3 install --break-system-packages --ignore-installed -r requirements.txt
 cd ~/ros2_ws
+vcs import src < src/llama_ros/dependencies.repos
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --cmake-args -DGGML_CUDA=ON # add this for CUDA
 ```

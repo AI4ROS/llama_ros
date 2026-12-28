@@ -66,6 +66,12 @@ docker build -f cross/ventuno_q/Dockerfile -t ventuno_cross .
 
 ## 3. Build llama_ros
 
+Import the source dependencies into the mounted checkout so colcon can build `huggingface_hub_cpp` offline:
+
+```bash
+vcs import . < dependencies.repos
+```
+
 From the repo root:
 
 ```bash

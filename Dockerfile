@@ -16,7 +16,11 @@ RUN apt-get update && \
     curl \
     python3 \
     python3-pip \
+    python3-vcstool \
     && rm -rf /var/lib/apt/lists/*
+
+# Import source dependencies
+RUN vcs import src < src/llama_ros/dependencies.repos
 
 # Clone BehaviorTree.CPP if ROS_DISTRO is rolling
 RUN if [ "$ROS_DISTRO" = "rolling" ]; then \

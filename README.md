@@ -25,6 +25,7 @@ cd llama_ros
 python3 -m pip install --upgrade pip || python3 -m pip install --break-system-packages --ignore-installed --upgrade pip
 pip3 install --break-system-packages --ignore-installed -r requirements.txt
 cd ~/ros2_ws
+vcs import src < src/llama_ros/dependencies.repos
 rosdep install --from-paths src --ignore-src -r -y
 colcon build
 source install/setup.bash
@@ -41,17 +42,17 @@ ros2 llama prompt "Do you know ROS 2?" -t 0.0
 
 ## Documentation
 
-| Guide | Contents |
-| ----- | -------- |
-| [Installation](docs/installation.md) | Native installation, CUDA/Metal builds and Docker |
-| [Usage](docs/usage.md) | `llama_cli`, launch files and model configuration examples |
-| [ROS 2 Parameters](docs/parameters.md) | Complete parameter reference with defaults |
-| [ROS 2 Interfaces](docs/interfaces.md) | Messages, actions and services |
-| [ROS 2 Clients](docs/clients.md) | Client examples for tokenization, generation, embeddings, reranking and metadata |
-| [LangChain](docs/langchain.md) | LLM, RAG, chat, VLM, audio, tools, reasoning and agent examples |
-| [Demos](docs/demos.md) | End-to-end demos for every supported model type |
-| [Advanced Topics](docs/advanced.md) | LoRA adapters and links to advanced features |
-| [Predefined Models](docs/models.md) | All `llama_bringup` model YAMLs |
+| Guide                                  | Contents                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| [Installation](docs/installation.md)   | Native installation, CUDA/Metal builds and Docker                                |
+| [Usage](docs/usage.md)                 | `llama_cli`, launch files and model configuration examples                       |
+| [ROS 2 Parameters](docs/parameters.md) | Complete parameter reference with defaults                                       |
+| [ROS 2 Interfaces](docs/interfaces.md) | Messages, actions and services                                                   |
+| [ROS 2 Clients](docs/clients.md)       | Client examples for tokenization, generation, embeddings, reranking and metadata |
+| [LangChain](docs/langchain.md)         | LLM, RAG, chat, VLM, audio, tools, reasoning and agent examples                  |
+| [Demos](docs/demos.md)                 | End-to-end demos for every supported model type                                  |
+| [Advanced Topics](docs/advanced.md)    | LoRA adapters and links to advanced features                                     |
+| [Predefined Models](docs/models.md)    | All `llama_bringup` model YAMLs                                                  |
 
 ## Related Projects
 
