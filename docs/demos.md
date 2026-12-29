@@ -14,7 +14,7 @@ ros2 run llama_demos llama_demo_node
 
 <!-- https://user-images.githubusercontent.com/25979134/229344687-9dda3446-9f1f-40ab-9723-9929597a042c.mp4 -->
 
-https://github.com/mgonzs13/llama_ros/assets/25979134/9311761b-d900-4e58-b9f8-11c8efefdac4
+https://github.com/AI4ROS/llama_ros/assets/25979134/9311761b-d900-4e58-b9f8-11c8efefdac4
 
 ## Speculative Decoding Demo
 
@@ -270,7 +270,7 @@ ros2 launch llama_bringup minicpm-2.6.launch.py
 ros2 run llama_demos llava_demo_node
 ```
 
-https://github.com/mgonzs13/llama_ros/assets/25979134/4a9ef92f-9099-41b4-8350-765336e3503c
+https://github.com/AI4ROS/llama_ros/assets/25979134/4a9ef92f-9099-41b4-8350-765336e3503c
 
 ## Chat Multi-Image Demo
 

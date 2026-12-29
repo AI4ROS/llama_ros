@@ -10,7 +10,7 @@ Then clone the repository and install the Python dependencies:
 
 ```shell
 cd ~/ros2_ws/src
-git clone https://github.com/mgonzs13/llama_ros.git
+git clone https://github.com/AI4ROS/llama_ros.git
 cd llama_ros
 python3 -m pip install --upgrade pip || python3 -m pip install --break-system-packages --ignore-installed --upgrade pip
 pip3 install --break-system-packages --ignore-installed -r requirements.txt

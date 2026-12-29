@@ -16,7 +16,7 @@ Builds the full `llama_ros` workspace on an x86_64 Linux host for an aarch64 tar
 Install the workspace dependencies on the board so the snapshot contains matching `-dev` packages. Only the sources are needed there (`rosdep` reads the `package.xml` files); nothing is built on the board:
 
 ```bash
-git clone https://github.com/mgonzs13/llama_ros.git ~/ros2_ws/src/llama_ros
+git clone https://github.com/AI4ROS/llama_ros.git ~/ros2_ws/src/llama_ros
 cd ~/ros2_ws/src/llama_ros
 rosdep install --from-paths . --ignore-src -y
 sudo apt install build-essential python3-dev libopencv-dev
