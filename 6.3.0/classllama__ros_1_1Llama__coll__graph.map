@@ -1,0 +1,121 @@
+<map id="llama_ros::Llama" name="llama_ros::Llama">
+<area shape="rect" id="Node000001" title="A class representing a llama.cpp." alt="" coords="2671,392,2791,417"/>
+<area shape="rect" id="Node000035" href="$classllama__ros_1_1RequestHandler.html" title="Base interface for request handlers." alt="" coords="2885,293,3061,318"/>
+<area shape="poly" id="edge43_Node000035_Node000001" title=" " alt="" coords="2777,383,2938,317,2940,322,2779,388"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="2364,103,2530,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2546,120,2600,132,2626,144,2649,160,2673,186,2692,217,2707,250,2717,284,2729,347,2732,391,2727,392,2724,347,2712,285,2702,252,2688,219,2669,189,2646,164,2623,148,2599,137,2545,125"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="530,385,673,426"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="687,389,711,386,798,378,865,376,1020,378,1834,381,2190,386,2647,398,2671,399,2671,404,2647,403,2190,391,1834,386,1020,383,866,381,798,383,712,391,688,394"/>
+<area shape="rect" id="Node000009" href="$classllama__ros_1_1ServerSlot.html" title="Represents a processing slot in the server." alt="" coords="1232,608,1376,633"/>
+<area shape="poly" id="edge9_Node000009_Node000003" title=" " alt="" coords="688,403,817,405,965,414,1102,432,1157,446,1197,463,1236,496,1266,536,1287,576,1301,606,1296,608,1283,578,1261,539,1232,500,1195,468,1155,451,1101,437,965,419,816,411,688,408"/>
+<area shape="rect" id="Node000015" href="$structllama__ros_1_1ServerSlot_1_1slot__params.html" title="Parameters for slot configuration." alt="" coords="852,733,996,774"/>
+<area shape="poly" id="edge17_Node000015_Node000003" title=" " alt="" coords="647,433,686,465,730,505,772,552,807,604,814,621,817,637,816,665,817,692,821,705,831,718,854,736,850,740,827,722,816,707,811,693,810,665,811,638,809,623,802,607,768,555,726,509,682,469,643,437"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="226,630,304,656"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="271,615,306,515,334,452,371,387,415,327,468,276,497,256,529,241,564,232,600,228,2448,228,2554,224,2598,231,2622,241,2649,257,2681,288,2704,325,2720,362,2729,390,2724,392,2715,364,2700,328,2677,291,2646,261,2620,246,2597,236,2554,229,2449,234,600,234,565,237,531,246,500,261,471,280,419,330,375,390,339,454,311,517,277,616"/>
+<area shape="poly" id="edge15_Node000009_Node000004" title=" " alt="" coords="278,615,312,560,365,491,397,456,433,423,472,394,514,371,579,352,663,341,760,337,863,340,965,350,1059,368,1139,393,1171,408,1198,425,1220,445,1239,469,1270,521,1291,570,1302,606,1297,608,1286,572,1265,523,1235,472,1216,449,1194,429,1169,413,1137,398,1058,373,964,356,863,345,760,342,664,346,580,357,516,376,475,399,436,427,400,460,369,494,317,563,283,618"/>
+<area shape="poly" id="edge20_Node000015_Node000004" title=" " alt="" coords="320,645,608,669,806,690,815,697,819,704,830,718,853,731,851,736,827,722,815,707,811,700,804,695,608,675,319,650"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="522,581,681,606"/>
+<area shape="poly" id="edge19_Node000016_Node000004" title=" " alt="" coords="319,633,521,603,522,608,320,638"/>
+<area shape="rect" id="Node000031" href="$classllama__utils_1_1ChatFormatter.html" title="Handles chat template formatting and parsing." alt="" coords="515,1132,688,1157"/>
+<area shape="poly" id="edge39_Node000031_Node000004" title=" " alt="" coords="272,671,285,765,307,891,321,954,338,1011,357,1057,378,1088,542,1128,541,1134,375,1092,353,1060,333,1013,316,955,302,892,280,766,267,672"/>
+<area shape="rect" id="Node000045" href="$classllama__ros_1_1PromptCache.html" title="Byte&#45;bounded host&#45;RAM cache of prompt/sequence states, mirroring llama.cpp&#39;s server prompt cache." alt="" coords="520,1206,683,1232"/>
+<area shape="poly" id="edge59_Node000045_Node000004" title=" " alt="" coords="274,671,331,970,361,1123,379,1191,409,1212,445,1224,483,1229,520,1229,520,1234,482,1234,444,1229,407,1216,374,1195,356,1124,325,971,269,672"/>
+<area shape="rect" id="Node000050" href="$structllama__ros_1_1DecisionModelConfig.html" title="Plain configuration of a decision model, independent of llama.cpp." alt="" coords="840,939,1008,979"/>
+<area shape="poly" id="edge65_Node000050_Node000004" title=" " alt="" coords="276,670,303,747,323,797,350,850,382,903,420,954,465,999,517,1034,557,1054,593,1066,627,1072,660,1071,692,1065,726,1054,803,1017,815,1004,827,990,850,978,853,982,830,994,819,1008,806,1021,728,1059,694,1070,660,1077,626,1077,592,1071,554,1059,514,1039,462,1003,416,958,378,906,345,853,319,799,298,749,271,671"/>
+<area shape="rect" id="Node000054" title=" " alt="" coords="531,153,672,194"/>
+<area shape="poly" id="edge69_Node000054_Node000004" title=" " alt="" coords="267,614,280,522,302,401,316,340,333,285,353,241,374,210,410,187,450,173,491,166,530,165,531,170,492,171,451,178,412,192,378,214,357,243,338,287,322,342,307,402,285,523,272,615"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,623,129,663"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="144,640,226,640,226,646,144,646"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="2382,269,2512,294"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="2529,281,2589,290,2620,300,2649,313,2673,330,2694,350,2724,389,2719,392,2690,354,2670,334,2646,317,2618,305,2588,296,2528,286"/>
+<area shape="rect" id="Node000007" href="$classllama__utils_1_1Spinner.html" title="A utility class for displaying a spinning animation in the terminal." alt="" coords="2380,318,2514,344"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="2529,337,2588,346,2648,362,2708,388,2706,393,2646,367,2587,352,2528,342"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="1614,476,1738,517"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1754,497,1899,501,2092,501,2310,492,2421,482,2530,468,2577,458,2624,444,2700,415,2702,420,2626,450,2579,464,2531,474,2422,487,2311,497,2092,506,1899,507,1754,503"/>
+<area shape="rect" id="Node000023" href="$classllama__ros_1_1SlotManager.html" title="Manages the allocation and lifecycle of ServerSlot instances." alt="" coords="2010,433,2166,458"/>
+<area shape="poly" id="edge28_Node000023_Node000008" title=" " alt="" coords="1753,480,1788,475,2009,450,2010,455,1788,480,1754,485"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1359,600,1613,514,1615,519,1361,605"/>
+<area shape="rect" id="Node000010" href="$structllama__ros_1_1DecisionTaskMeta.html" title="Where to read the model output of each option, mirroring upstream server_task::decision." alt="" coords="829,798,1020,824"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="1035,815,1075,812,1117,805,1157,793,1195,774,1232,742,1262,702,1283,663,1296,633,1301,635,1288,665,1266,705,1236,746,1197,779,1159,797,1118,810,1076,817,1035,820"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="540,888,663,929"/>
+<area shape="poly" id="edge21_Node000009_Node000011" title=" " alt="" coords="678,906,837,900,929,891,1020,877,1114,862,1152,849,1194,820,1216,798,1235,773,1265,720,1286,669,1297,633,1302,634,1291,671,1270,722,1240,776,1220,802,1198,824,1155,853,1115,867,1020,882,929,896,837,905,679,911"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="678,883,878,822,880,827,679,888"/>
+<area shape="poly" id="edge63_Node000050_Node000011" title=" " alt="" coords="662,932,712,947,777,956,840,959,840,964,776,962,711,953,661,937"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="530,798,673,824"/>
+<area shape="poly" id="edge12_Node000010_Node000012" title=" " alt="" coords="688,808,828,808,828,814,688,814"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="848,1004,1000,1045"/>
+<area shape="poly" id="edge13_Node000009_Node000013" title=" " alt="" coords="1016,1040,1061,1042,1108,1039,1154,1026,1194,1003,1240,842,1297,633,1302,634,1245,844,1198,1007,1156,1031,1109,1044,1061,1047,1016,1045"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="538,976,665,1001"/>
+<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="681,997,712,1001,848,1015,847,1020,711,1006,680,1002"/>
+<area shape="poly" id="edge16_Node000009_Node000015" title=" " alt="" coords="1012,749,1102,738,1150,726,1195,709,1224,692,1251,671,1290,632,1293,636,1254,675,1227,696,1197,714,1151,731,1103,743,1012,755"/>
+<area shape="poly" id="edge22_Node000009_Node000016" title=" " alt="" coords="635,570,672,552,716,538,763,535,785,540,806,550,817,564,819,580,821,595,830,607,860,620,902,629,1010,636,1128,633,1231,625,1232,630,1129,638,1010,641,902,634,859,625,827,611,816,597,814,581,812,566,803,554,783,545,762,540,717,544,674,557,637,575"/>
+<area shape="poly" id="edge18_Node000015_Node000016" title=" " alt="" coords="660,609,806,657,817,673,819,689,822,704,831,718,853,734,850,738,827,722,817,706,814,690,812,675,803,661,658,614"/>
+<area shape="poly" id="edge64_Node000050_Node000016" title=" " alt="" coords="674,612,690,624,700,640,703,655,705,670,714,686,737,704,761,713,785,722,807,744,818,769,822,792,817,835,813,876,818,897,831,919,851,936,847,940,827,922,813,899,808,876,812,834,817,792,813,770,802,747,782,727,759,718,734,709,710,689,700,672,698,656,695,642,686,627,671,616"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="835,453,1014,494"/>
+<area shape="poly" id="edge23_Node000009_Node000017" title=" " alt="" coords="1030,487,1113,508,1197,539,1250,572,1290,605,1287,609,1247,576,1195,544,1112,513,1029,493"/>
+<area shape="rect" id="Node000020" title=" " alt="" coords="842,518,1007,574"/>
+<area shape="poly" id="edge24_Node000009_Node000020" title=" " alt="" coords="1023,562,1236,604,1234,610,1022,567"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="839,668,1010,709"/>
+<area shape="poly" id="edge25_Node000009_Node000021" title=" " alt="" coords="1025,683,1109,675,1195,659,1237,646,1274,631,1276,636,1239,651,1197,665,1109,680,1025,688"/>
+<area shape="rect" id="Node000022" title=" " alt="" coords="2374,419,2521,459"/>
+<area shape="poly" id="edge26_Node000001_Node000022" title=" " alt="" coords="2536,432,2647,421,2676,415,2677,420,2648,426,2536,438"/>
+<area shape="poly" id="edge27_Node000022_Node000023" title=" " alt="" coords="2182,441,2373,438,2373,443,2182,447"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="1636,578,1716,604"/>
+<area shape="poly" id="edge29_Node000023_Node000024" title=" " alt="" coords="1731,578,1849,549,1917,529,1983,504,2029,480,2066,457,2069,461,2031,485,1985,508,1919,534,1850,554,1733,583"/>
+<area shape="rect" id="Node000026" href="$classllama__ros_1_1TaskRegistry.html" title="Manages asynchronous task registration and completion." alt="" coords="2008,674,2168,700"/>
+<area shape="poly" id="edge32_Node000026_Node000024" title=" " alt="" coords="1724,608,1789,629,1843,641,1886,647,1985,660,2033,671,2032,676,1984,666,1885,652,1842,647,1787,635,1722,613"/>
+<area shape="rect" id="Node000025" title=" " alt="" coords="2374,575,2521,615"/>
+<area shape="poly" id="edge30_Node000001_Node000025" title=" " alt="" coords="2536,582,2593,565,2620,552,2646,536,2674,508,2696,474,2723,416,2728,419,2701,477,2678,511,2649,540,2623,557,2595,570,2537,587"/>
+<area shape="poly" id="edge31_Node000025_Node000026" title=" " alt="" coords="2156,667,2372,611,2374,616,2157,672"/>
+<area shape="rect" id="Node000027" title=" " alt="" coords="1613,657,1740,698"/>
+<area shape="poly" id="edge33_Node000026_Node000027" title=" " alt="" coords="1756,682,1788,683,2008,686,2008,691,1788,689,1756,687"/>
+<area shape="rect" id="Node000028" title=" " alt="" coords="1589,722,1764,778"/>
+<area shape="poly" id="edge34_Node000026_Node000028" title=" " alt="" coords="1779,741,1879,730,1984,714,2046,698,2047,703,1985,719,1879,736,1780,746"/>
+<area shape="rect" id="Node000029" title=" " alt="" coords="1602,802,1750,828"/>
+<area shape="poly" id="edge35_Node000026_Node000029" title=" " alt="" coords="1766,812,1872,800,1929,787,1983,768,2010,753,2035,734,2073,698,2077,702,2039,738,2013,757,1985,772,1931,792,1873,805,1766,817"/>
+<area shape="rect" id="Node000030" title=" " alt="" coords="1412,1100,1565,1141"/>
+<area shape="poly" id="edge36_Node000001_Node000030" title=" " alt="" coords="1580,1104,1723,1087,1804,1081,1885,1079,2448,1079,2475,1073,2501,1055,2526,1027,2550,990,2595,895,2635,784,2668,668,2695,560,2725,417,2730,418,2700,561,2673,669,2640,785,2600,897,2555,992,2530,1030,2504,1059,2477,1078,2449,1084,1885,1084,1804,1087,1723,1093,1580,1109"/>
+<area shape="poly" id="edge37_Node000030_Node000031" title=" " alt="" coords="703,1142,829,1142,1020,1142,1233,1133,1412,1123,1412,1128,1233,1139,1020,1147,829,1147,703,1147"/>
+<area shape="rect" id="Node000032" title=" " alt="" coords="178,1116,352,1172"/>
+<area shape="poly" id="edge38_Node000031_Node000032" title=" " alt="" coords="368,1142,515,1142,515,1147,368,1147"/>
+<area shape="rect" id="Node000033" title=" " alt="" coords="3549,81,3770,122"/>
+<area shape="poly" id="edge40_Node000001_Node000033" title=" " alt="" coords="3534,96,3405,97,3336,103,3269,114,3131,147,3076,165,3026,186,2979,211,2930,242,2816,326,2777,361,2746,393,2742,389,2773,357,2813,322,2927,237,2976,206,3024,181,3074,160,3129,142,3267,108,3335,98,3405,92,3534,91"/>
+<area shape="rect" id="Node000034" href="$classllama__ros_1_1EmbeddingRequestHandler.html" title="Handles embedding generation requests." alt="" coords="3268,188,3464,229"/>
+<area shape="poly" id="edge41_Node000033_Node000034" title=" " alt="" coords="3443,180,3463,172,3603,120,3605,125,3465,178,3444,185"/>
+<area shape="poly" id="edge42_Node000034_Node000035" title=" " alt="" coords="3028,285,3084,268,3267,225,3268,231,3086,274,3030,290"/>
+<area shape="rect" id="Node000037" href="$classllama__ros_1_1DecisionRequestHandler.html" title="Handles decision evaluation requests." alt="" coords="3276,123,3457,163"/>
+<area shape="poly" id="edge46_Node000037_Node000035" title=" " alt="" coords="3002,281,3040,256,3084,231,3185,191,3280,161,3282,166,3186,196,3086,236,3043,260,3005,286"/>
+<area shape="rect" id="Node000039" href="$classllama__ros_1_1RerankRequestHandler.html" title="Handles reranking requests." alt="" coords="3280,319,3452,359"/>
+<area shape="poly" id="edge49_Node000039_Node000035" title=" " alt="" coords="3077,312,3280,329,3279,334,3076,317"/>
+<area shape="rect" id="Node000041" href="$classllama__ros_1_1CompletionRequestHandler.html" title="Handles text completion requests." alt="" coords="3268,384,3464,425"/>
+<area shape="poly" id="edge52_Node000041_Node000035" title=" " alt="" coords="3042,320,3282,381,3281,386,3041,325"/>
+<area shape="rect" id="Node000043" href="$classllama__ros_1_1ChatCompletionRequestHandler.html" title="Handles chat completion requests." alt="" coords="3278,253,3454,294"/>
+<area shape="poly" id="edge55_Node000043_Node000035" title=" " alt="" coords="3076,295,3278,278,3278,283,3077,300"/>
+<area shape="rect" id="Node000036" title=" " alt="" coords="3556,5,3763,46"/>
+<area shape="poly" id="edge44_Node000001_Node000036" title=" " alt="" coords="3541,28,3441,32,3326,42,3204,61,3086,91,3025,112,2979,134,2937,161,2886,202,2864,224,2849,243,2817,290,2744,392,2739,389,2812,287,2844,240,2860,220,2883,198,2934,157,2976,129,3023,107,3084,86,3203,56,3325,37,3441,26,3541,22"/>
+<area shape="poly" id="edge45_Node000036_Node000037" title=" " alt="" coords="3426,114,3534,67,3596,44,3598,49,3536,72,3428,118"/>
+<area shape="rect" id="Node000038" title=" " alt="" coords="3561,484,3758,525"/>
+<area shape="poly" id="edge47_Node000001_Node000038" title=" " alt="" coords="3545,509,3410,507,3244,499,3064,482,2973,469,2884,452,2771,420,2772,415,2885,447,2974,464,3064,477,3245,494,3411,502,3545,504"/>
+<area shape="poly" id="edge48_Node000038_Node000039" title=" " alt="" coords="3451,363,3466,370,3514,397,3561,427,3634,481,3631,486,3558,432,3511,402,3463,375,3449,368"/>
+<area shape="rect" id="Node000040" title=" " alt="" coords="3549,560,3770,601"/>
+<area shape="poly" id="edge50_Node000001_Node000040" title=" " alt="" coords="3534,582,3397,576,3233,560,3057,531,2969,511,2884,486,2810,453,2752,420,2754,415,2812,448,2886,480,2970,506,3058,526,3234,555,3398,571,3534,577"/>
+<area shape="poly" id="edge51_Node000040_Node000041" title=" " alt="" coords="3402,433,3462,484,3537,534,3589,557,3587,562,3534,539,3459,488,3398,437"/>
+<area shape="rect" id="Node000042" title=" " alt="" coords="3535,359,3784,399"/>
+<area shape="poly" id="edge53_Node000001_Node000042" title=" " alt="" coords="3589,407,3529,425,3465,439,3369,449,3272,453,3175,453,3081,449,2914,434,2791,417,2791,412,2914,428,3082,443,3175,448,3272,448,3369,444,3464,434,3528,420,3588,402"/>
+<area shape="poly" id="edge54_Node000042_Node000043" title=" " alt="" coords="3444,297,3465,304,3604,356,3602,361,3463,310,3443,302"/>
+<area shape="rect" id="Node000044" title=" " alt="" coords="1046,1196,1194,1237"/>
+<area shape="poly" id="edge56_Node000001_Node000044" title=" " alt="" coords="1209,1213,1487,1211,2448,1211,2492,1206,2527,1193,2553,1172,2575,1145,2593,1112,2609,1074,2645,987,2662,935,2678,864,2702,691,2718,523,2726,417,2732,418,2724,524,2707,692,2683,865,2667,937,2650,989,2614,1076,2597,1114,2579,1148,2557,1176,2529,1198,2494,1212,2449,1216,1487,1216,1209,1218"/>
+<area shape="poly" id="edge57_Node000044_Node000045" title=" " alt="" coords="698,1216,1046,1214,1046,1219,698,1221"/>
+<area shape="rect" id="Node000046" title=" " alt="" coords="192,1252,338,1293"/>
+<area shape="poly" id="edge58_Node000045_Node000046" title=" " alt="" coords="354,1278,421,1278,491,1269,539,1251,578,1230,581,1235,541,1256,492,1274,422,1283,354,1283"/>
+<area shape="rect" id="Node000048" title=" " alt="" coords="2192,745,2340,786"/>
+<area shape="poly" id="edge60_Node000001_Node000048" title=" " alt="" coords="2354,742,2424,718,2502,685,2579,640,2614,613,2645,583,2676,540,2699,493,2724,417,2729,419,2704,495,2681,543,2649,586,2617,617,2582,644,2505,690,2426,723,2356,747"/>
+<area shape="rect" id="Node000049" href="$classllama__ros_1_1DecisionModel.html" title="Decision model logic, a port of upstream server&#45;decision.cpp." alt="" coords="1220,937,1388,962"/>
+<area shape="poly" id="edge61_Node000048_Node000049" title=" " alt="" coords="1392,931,1763,861,2191,778,2192,783,1765,866,1393,936"/>
+<area shape="poly" id="edge62_Node000049_Node000050" title=" " alt="" coords="1024,954,1220,949,1220,954,1024,959"/>
+<area shape="rect" id="Node000052" title=" " alt="" coords="837,1069,1012,1110"/>
+<area shape="poly" id="edge66_Node000049_Node000052" title=" " alt="" coords="1027,1101,1068,1101,1111,1098,1154,1090,1195,1074,1229,1050,1258,1019,1280,987,1294,961,1299,964,1284,990,1262,1022,1233,1054,1197,1079,1156,1095,1112,1103,1068,1107,1027,1106"/>
+<area shape="rect" id="Node000053" href="$structllama__ros_1_1OAICompactParserOptions.html" title="Options for the OAI&#45;compatible response parser." alt="" coords="1788,157,1984,198"/>
+<area shape="poly" id="edge67_Node000001_Node000053" title=" " alt="" coords="2000,166,2165,158,2355,157,2447,162,2530,171,2599,187,2626,198,2649,210,2670,229,2688,252,2712,303,2726,354,2731,391,2726,392,2720,355,2707,305,2683,255,2667,233,2646,215,2624,203,2597,192,2529,177,2447,167,2355,162,2165,163,2000,171"/>
+<area shape="poly" id="edge68_Node000053_Node000054" title=" " alt="" coords="688,172,923,172,1490,172,1787,174,1787,179,1490,178,923,178,688,177"/>
+</map>
