@@ -26,6 +26,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <list>
+#include <optional>
+#include <string>
 #include <vector>
 
 #include "common.h"
@@ -51,10 +53,17 @@ public:
   /**
    * @param limit_mib Cache size limit in MiB (< 0 = unlimited, 0 = disabled).
    * @param limit_tokens Token limit (0 = unlimited).
+   * @param disk_path Directory for the optional disk tier ("" = disabled).
+   * @param disk_limit_mib Disk cache size limit in MiB (-1 = unlimited).
+   * @param disk_min_tokens Minimum prompt tokens saved to disk.
+   * @param compat Compatibility id: entries from another id are ignored.
    */
-  explicit PromptCache(int32_t limit_mib, size_t limit_tokens = 0);
+  explicit PromptCache(int32_t limit_mib, size_t limit_tokens = 0,
+                       std::string disk_path = "", int32_t disk_limit_mib = -1,
+                       int32_t disk_min_tokens = 1024, std::string compat = "");
 
   bool enabled() const { return this->limit_bytes_ != 0; }
+  bool disk_enabled() const { return this->disk_enabled_; }
 
   size_t size_bytes() const;
   size_t n_tokens() const;
@@ -84,18 +93,38 @@ public:
 
   void erase(const PromptCacheEntry *entry);
 
-  /// @brief Discard all saved sequence states after an explicit context reset.
+  /// @brief Discard all cached RAM entries after an explicit reset.
   void clear() { this->entries_.clear(); }
 
   /**
-   * @brief Evict oldest entries until both limits are respected.
+   * @brief Evict oldest entries until both limits are respected. Evicted
+   * entries are persisted to the disk tier when it is enabled.
    */
   void update();
+
+  /// @brief Persist one RAM entry to the disk tier (subject to the minimum
+  /// token count and size limit). Returns true when written.
+  bool save_to_disk(const PromptCacheEntry &entry) const;
+
+  /**
+   * @brief Find the best matching entry in the disk tier for @p tokens.
+   * @param full_prefix_only Only accept entries that are a strict prefix of
+   * @p tokens (used for caches that cannot truncate to an arbitrary prefix).
+   */
+  std::optional<PromptCacheEntry>
+  find_best_on_disk(const std::vector<llama_token> &tokens,
+                    bool full_prefix_only) const;
 
 private:
   std::list<PromptCacheEntry> entries_; // front = oldest
   size_t limit_bytes_ = 0;              // 0 = disabled, SIZE_MAX = unlimited
   size_t limit_tokens_ = 0;             // 0 = unlimited
+
+  std::string disk_path_;
+  size_t disk_limit_bytes_ = 0; // 0 = no limit
+  int32_t disk_min_tokens_ = 0;
+  std::string disk_compat_;
+  bool disk_enabled_ = false;
 };
 
 /**

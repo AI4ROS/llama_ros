@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <llama-ext.h>
 #include <llama.h>
 #include <map>
@@ -120,6 +121,42 @@ bool load_seq_state(const common_state_data &data, llama_context *ctx,
   const size_t n = llama_state_seq_set_data_ext(ctx, data.data(), data.size(),
                                                 seq_id, flags);
   return n == data.size();
+}
+
+/**
+ * @brief Build a compatibility id for persisted prompt cache files.
+ */
+std::string prompt_cache_disk_compat(const common_params &params) {
+  std::string out;
+  auto add_file = [&out](const std::string &path) {
+    out += path;
+    out.push_back('|');
+    if (!path.empty()) {
+      std::error_code ec;
+      const auto size = std::filesystem::file_size(path, ec);
+      out += ec ? "0" : std::to_string(size);
+      ec.clear();
+      const auto mtime = std::filesystem::last_write_time(path, ec);
+      out += '|';
+      out += ec ? "0" : std::to_string(mtime.time_since_epoch().count());
+    }
+    out.push_back('|');
+  };
+  add_file(params.model.path);
+  add_file(params.mmproj.path);
+  add_file(params.speculative.draft.mparams.path);
+  for (const auto &lora : params.lora_adapters) {
+    add_file(lora.path);
+    out += std::to_string(lora.scale);
+    out.push_back('|');
+  }
+  for (const auto &cvec : params.control_vectors) {
+    add_file(cvec.fname);
+    out += std::to_string(cvec.strength);
+    out.push_back('|');
+  }
+  out += std::to_string(params.swa_full);
+  return out;
 }
 
 /**
@@ -222,6 +259,21 @@ std::string gguf_value_to_string(const gguf_context *ctx, int64_t key_id) {
 Llama::Llama(const common_params &params, std::string system_prompt,
              bool initial_reset)
     : params(params), system_prompt(system_prompt) {
+
+  // The draft/MTP context created by common_speculative_init_from_params()
+  // uses the target context as its ctx_other, so tell llama.cpp's fit and
+  // MoE-cache-fit that both contexts share their compute buffers.
+  this->params.speculative.draft.ctx_paired = true;
+
+  // The host prompt cache is allocated after the model loads; leave room for
+  // it in the MoE host tier when auto-fitting (mirrors llama.cpp server).
+  if (this->params.moe_cache_fit) {
+    const int32_t cache_ram_mib = this->params.cache_ram_mib < 0
+                                      ? common_params{}.cache_ram_mib
+                                      : this->params.cache_ram_mib;
+    this->params.moe_cache_fit_ram =
+        static_cast<size_t>(cache_ram_mib) * 1024 * 1024;
+  }
 
   this->llama_init = common_init_from_params(this->params);
 
@@ -386,8 +438,18 @@ Llama::Llama(const common_params &params, std::string system_prompt,
 
   // Host-RAM prompt cache (0 disables, < 0 means unlimited)
   if (this->params.cache_ram_mib != 0) {
+    if (!this->params.cache_disk_path.empty()) {
+      LLAMA_LOG_WARN("cache.cache_disk_path is experimental, its behavior "
+                     "and file format can change");
+    }
     this->prompt_cache_ = std::make_unique<PromptCache>(
-        this->params.cache_ram_mib, this->params.n_ctx);
+        this->params.cache_ram_mib, this->params.n_ctx,
+        this->params.cache_disk_path, this->params.cache_disk_max_size_mib,
+        this->params.cache_disk_min_tokens,
+        prompt_cache_disk_compat(this->params));
+  } else if (!this->params.cache_disk_path.empty()) {
+    LLAMA_LOG_WARN("cache.cache_disk_path needs the prompt cache, it is "
+                   "ignored");
   }
 
   llama_set_embeddings(
@@ -1730,6 +1792,17 @@ bool Llama::try_load_prompt_cache(ServerSlot &slot,
       can_partially_reuse
           ? this->prompt_cache_->find_best(prompt_tokens)
           : this->prompt_cache_->find_best_prefix(prompt_tokens);
+  PromptCacheEntry disk_entry;
+  bool from_disk = false;
+  if (best == nullptr && this->prompt_cache_->disk_enabled()) {
+    auto disk_best = this->prompt_cache_->find_best_on_disk(
+        prompt_tokens, !can_partially_reuse);
+    if (disk_best) {
+      disk_entry = std::move(*disk_best);
+      best = &disk_entry;
+      from_disk = true;
+    }
+  }
   if (best == nullptr) {
     return false;
   }
@@ -1742,7 +1815,9 @@ bool Llama::try_load_prompt_cache(ServerSlot &slot,
       !load_seq_state(best->state.data_dft, this->ctx_dft_, slot.id,
                       LLAMA_STATE_SEQ_FLAGS_NONE)) {
     LLAMA_LOG_WARN("Slot %d: failed to restore prompt cache state", slot.id);
-    this->prompt_cache_->erase(best);
+    if (!from_disk) {
+      this->prompt_cache_->erase(best);
+    }
     return false;
   }
 
@@ -1761,10 +1836,13 @@ bool Llama::try_load_prompt_cache(ServerSlot &slot,
   slot.n_past = static_cast<int32_t>(reused);
   slot.kv_positions_valid = true;
 
-  LLAMA_LOG_INFO("Slot %d: restored %zu/%zu tokens from prompt cache", slot.id,
-                 reused, prompt_tokens.size());
+  LLAMA_LOG_INFO("Slot %d: restored %zu/%zu tokens from %sprompt cache",
+                 slot.id, reused, prompt_tokens.size(),
+                 from_disk ? "disk " : "");
 
-  this->prompt_cache_->erase(best);
+  if (!from_disk) {
+    this->prompt_cache_->erase(best);
+  }
   return reused > 0;
 }
 
@@ -1816,11 +1894,14 @@ void Llama::save_prompt_to_cache(ServerSlot &slot) {
                                  entry->state.data_spec);
   }
 
+  const size_t entry_size = entry->size_bytes();
+  if (this->prompt_cache_->disk_enabled()) {
+    this->prompt_cache_->save_to_disk(*entry);
+  }
   this->prompt_cache_->update();
 
   LLAMA_LOG_INFO("Slot %d: saved %zu tokens to prompt cache (%.3f MiB)",
-                 slot.id, tokens.size(),
-                 (float)entry->size_bytes() / 1024.0f / 1024.0f);
+                 slot.id, tokens.size(), (float)entry_size / 1024.0f / 1024.0f);
 }
 
 ServerSlot *Llama::get_available_slot() {

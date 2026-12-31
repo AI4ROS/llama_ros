@@ -465,6 +465,82 @@ TEST_F(LlamaParamsTest, NewV120Parameters) {
 }
 
 /**
+ * @brief Test that verifies the new llama.cpp v1.3.0 parameters and their
+ * mapping.
+ */
+TEST_F(LlamaParamsTest, NewV130Parameters) {
+  // Declared with the upstream defaults
+  EXPECT_EQ(node->get_parameter("cache.act_type").as_string(), "f32");
+  EXPECT_EQ(node->get_parameter("cache.moe_cache_host_mib").as_int(), 0);
+  EXPECT_FALSE(node->get_parameter("cache.moe_cache_fit").as_bool());
+  EXPECT_EQ(node->get_parameter("cache.cache_disk_path").as_string(), "");
+  EXPECT_EQ(node->get_parameter("cache.cache_disk_max_size_mib").as_int(), -1);
+  EXPECT_EQ(node->get_parameter("cache.cache_disk_min_tokens").as_int(), 1024);
+  EXPECT_TRUE(node->get_parameter("prompt.prompt_hints").as_bool());
+  EXPECT_TRUE(node->get_parameter("memory.kv_unified_preempt").as_bool());
+  EXPECT_EQ(node->get_parameter("memory.kv_offload_dir").as_string(), "");
+
+  // Pass-through values
+  node->set_parameter(rclcpp::Parameter("cache.act_type", "bf16"));
+  node->set_parameter(rclcpp::Parameter("cache.moe_cache_host_mib", 64));
+  node->set_parameter(rclcpp::Parameter("cache.moe_cache_fit", true));
+  node->set_parameter(rclcpp::Parameter("cache.moe_cache_cpu_share", 0.5));
+  node->set_parameter(
+      rclcpp::Parameter("cache.cache_disk_path", "/tmp/llama_cache"));
+  node->set_parameter(rclcpp::Parameter("cache.cache_disk_max_size_mib", 512));
+  node->set_parameter(rclcpp::Parameter("cache.cache_disk_min_tokens", 2048));
+  node->set_parameter(rclcpp::Parameter("prompt.prompt_hints", false));
+  node->set_parameter(rclcpp::Parameter("memory.kv_unified_preempt", false));
+  node->set_parameter(
+      rclcpp::Parameter("memory.kv_offload_dir", "/tmp/kv_offload"));
+
+  llama_utils::LlamaParams params = llama_utils::get_llama_params(node);
+  EXPECT_EQ(params.params.act_type, GGML_TYPE_BF16);
+  EXPECT_EQ(params.params.moe_cache_host_size, (size_t)64 * 1024 * 1024);
+  EXPECT_TRUE(params.params.moe_cache_fit);
+  EXPECT_EQ(params.params.moe_cache_fit_ram, (size_t)8192 * 1024 * 1024);
+  EXPECT_TRUE(params.params.moe_cache_fit_keep.host_size);
+  EXPECT_TRUE(params.params.moe_cache_fit_keep.cpu_share);
+  EXPECT_EQ(params.params.cache_disk_path, "/tmp/llama_cache");
+  EXPECT_EQ(params.params.cache_disk_max_size_mib, 512);
+  EXPECT_EQ(params.params.cache_disk_min_tokens, 2048);
+  EXPECT_FALSE(params.params.prompt_hints);
+  EXPECT_FALSE(params.params.kv_unified_preempt);
+  EXPECT_EQ(params.params.kv_offload_dir, "/tmp/kv_offload");
+
+  // Negative host cache size disables it
+  node->set_parameter(rclcpp::Parameter("cache.moe_cache_host_mib", -1));
+  params = llama_utils::get_llama_params(node);
+  EXPECT_EQ(params.params.moe_cache_host_size, (size_t)0);
+  EXPECT_FALSE(params.params.moe_cache_fit_keep.host_size);
+}
+
+/**
+ * @brief Test that verifies the new llama.cpp v1.3.0 draft-dfly speculative
+ * type and its default drafting length.
+ */
+TEST_F(LlamaParamsTest, NewV130DraftDfly) {
+  node->set_parameter(rclcpp::Parameter("speculative.type", "draft-dfly"));
+  llama_utils::LlamaParams params = llama_utils::get_llama_params(node);
+  EXPECT_EQ(
+      params.params.speculative.types,
+      std::vector<common_speculative_type>{COMMON_SPECULATIVE_TYPE_DRAFT_DFLY});
+  EXPECT_EQ(params.params.speculative.draft.n_max, 5);
+  EXPECT_FALSE(params.params.speculative.draft.n_max_explicit);
+
+  // An explicitly configured n_max is preserved
+  node->set_parameter(rclcpp::Parameter("speculative.draft.n_max", 8));
+  params = llama_utils::get_llama_params(node);
+  EXPECT_EQ(params.params.speculative.draft.n_max, 8);
+  EXPECT_TRUE(params.params.speculative.draft.n_max_explicit);
+
+  // Out-of-range n_min is clamped to n_max
+  node->set_parameter(rclcpp::Parameter("speculative.draft.n_min", 12));
+  params = llama_utils::get_llama_params(node);
+  EXPECT_EQ(params.params.speculative.draft.n_min, 8);
+}
+
+/**
  * @brief Test that verifies the v1.1.1 JSON schema is kept for chat parsing.
  */
 TEST_F(LlamaParamsTest, JsonSchemaIsKeptForChatParsing) {

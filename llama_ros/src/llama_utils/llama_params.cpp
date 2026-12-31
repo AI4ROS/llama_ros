@@ -52,6 +52,8 @@ const std::vector<ggml_type> kv_cache_types = {
     GGML_TYPE_Q5_0, GGML_TYPE_Q5_1,
 };
 
+static constexpr int32_t DEFAULT_SPEC_DRAFT_N_MAX = 16;
+
 static ggml_type kv_cache_type_from_str(const std::string &s) {
   for (const auto &type : kv_cache_types) {
     if (ggml_type_name(type) == s) {
@@ -59,6 +61,16 @@ static ggml_type kv_cache_type_from_str(const std::string &s) {
     }
   }
   throw std::runtime_error("Unsupported cache type: " + s);
+}
+
+static ggml_type activation_type_from_str(const std::string &s) {
+  if (s == "f32") {
+    return GGML_TYPE_F32;
+  }
+  if (s == "bf16") {
+    return GGML_TYPE_BF16;
+  }
+  throw std::runtime_error("Unsupported activation type: " + s);
 }
 
 std::string download_model(const std::string &repo_id,
@@ -197,9 +209,11 @@ void llama_utils::declare_llama_params(
   node->declare_parameters<std::string>("memory", {
                                                       {"load_mode", "auto"},
                                                       {"lazy_mode", "auto"},
+                                                      {"kv_offload_dir", ""},
                                                   });
   node->declare_parameters<bool>("memory", {
                                                {"kv_unified", false},
+                                               {"kv_unified_preempt", true},
                                                {"cache_idle_slots", true},
                                            });
 
@@ -247,6 +261,7 @@ void llama_utils::declare_llama_params(
                                         });
 
   node->declare_parameter<bool>("prompt.chat_input_special", true);
+  node->declare_parameter<bool>("prompt.prompt_hints", true);
 
   node->declare_parameter<std::vector<std::string>>(
       "prompt.stopping_words", std::vector<std::string>({}));
@@ -289,20 +304,30 @@ void llama_utils::declare_llama_params(
   node->declare_parameters<std::string>("cache", {
                                                      {"type_k", "f16"},
                                                      {"type_v", "f16"},
+                                                     {"act_type", "f32"},
+                                                     {"type_act", "f32"},
+                                                     {"cache_disk_path", ""},
+                                                     {"kv_offload_dir", ""},
                                                  });
 
-  node->declare_parameters<int32_t>("cache", {
-                                                 {"n_cache_reuse", 0},
-                                                 {"n_ctx_checkpoints", 32},
-                                                 {"checkpoint_min_step", 256},
-                                                 {"cache_ram_mib", 8192},
-                                                 {"moe_cache_mib", 0},
-                                                 {"kv_unified_per_slot", 0},
-                                             });
+  node->declare_parameters<int32_t>("cache",
+                                    {
+                                        {"n_cache_reuse", 0},
+                                        {"n_ctx_checkpoints", 32},
+                                        {"checkpoint_min_step", 256},
+                                        {"cache_ram_mib", 8192},
+                                        {"cache_disk_max_size_mib", -1},
+                                        {"cache_disk_min_tokens", 1024},
+                                        {"moe_cache_mib", 0},
+                                        {"moe_cache_host_mib", 0},
+                                        {"kv_unified_per_slot", 0},
+                                    });
 
   node->declare_parameters<bool>("cache", {
                                               {"cache_prompt", true},
                                               {"cache_ram_explicit", false},
+                                              {"moe_cache_fit", false},
+                                              {"kv_unified_preempt", true},
                                           });
 
   node->declare_parameters<float>("cache", {
@@ -338,11 +363,13 @@ void llama_utils::declare_llama_params(
 
   node->declare_parameters<int32_t>("speculative.draft",
                                     {
-                                        {"n_max", 16},
+                                        {"n_max", DEFAULT_SPEC_DRAFT_N_MAX},
                                         {"n_min", 0},
                                         {"n_gpu_layers", -1},
                                         {"n_ubatch", 0},
                                     });
+
+  node->declare_parameter<bool>("speculative.draft.n_max_explicit", false);
 
   node->declare_parameters<double>("speculative.draft", {
                                                             {"p_min", 0.75},
@@ -477,6 +504,9 @@ LlamaParams llama_utils::get_llama_params(
 
   std::string cache_type_k;
   std::string cache_type_v;
+  std::string cache_type_act;
+  std::string cache_type_act_alias;
+  std::string kv_offload_dir;
 
   std::string priority;
   std::string priority_batch;
@@ -573,6 +603,15 @@ LlamaParams llama_utils::get_llama_params(
   node->get_parameter("context.embd_out", params.params.embd_out);
   node->get_parameter("context.embd_sep", params.params.embd_sep);
   node->get_parameter("context.cls_sep", params.params.cls_sep);
+
+  // MoE cache auto-fit keeps explicitly configured batch sizes
+  {
+    const common_params defaults{};
+    params.params.moe_cache_fit_keep.n_batch =
+        params.params.n_batch != defaults.n_batch;
+    params.params.moe_cache_fit_keep.n_ubatch =
+        params.params.n_ubatch != defaults.n_ubatch;
+  }
 
   // seed
   if (seed < 0) {
@@ -748,8 +787,27 @@ LlamaParams llama_utils::get_llama_params(
   node->get_parameter("memory.load_mode", load_mode);
   node->get_parameter("memory.lazy_mode", lazy_mode);
   node->get_parameter("memory.kv_unified", params.params.kv_unified);
+  node->get_parameter("memory.kv_unified_preempt",
+                      params.params.kv_unified_preempt);
+  {
+    bool cache_kv_unified_preempt = true;
+    node->get_parameter("cache.kv_unified_preempt", cache_kv_unified_preempt);
+    params.params.kv_unified_preempt =
+        params.params.kv_unified_preempt && cache_kv_unified_preempt;
+  }
+  node->get_parameter("memory.kv_offload_dir", kv_offload_dir);
+  {
+    std::string cache_kv_offload_dir;
+    node->get_parameter("cache.kv_offload_dir", cache_kv_offload_dir);
+    if (kv_offload_dir.empty()) {
+      kv_offload_dir = cache_kv_offload_dir;
+    }
+  }
   node->get_parameter("memory.cache_idle_slots",
                       params.params.cache_idle_slots);
+
+  params.params.kv_offload_dir = kv_offload_dir;
+  params.params.moe_cache_fit_keep.load_mode = load_mode != "auto";
 
   if (load_mode == "auto") {
     params.params.load_mode = LLAMA_LOAD_MODE_AUTO;
@@ -783,6 +841,8 @@ LlamaParams llama_utils::get_llama_params(
   node->get_parameter("cpu.strict", params.params.cpuparams.strict_cpu);
   node->get_parameter("cpu.poll", poll);
 
+  params.params.moe_cache_fit_keep.threads =
+      params.params.cpuparams.n_threads > 0;
   if (params.params.cpuparams.n_threads < 0) {
     params.params.cpuparams.n_threads = common_cpu_get_num_math();
   }
@@ -812,6 +872,8 @@ LlamaParams llama_utils::get_llama_params(
                       params.params.cpuparams_batch.strict_cpu);
   node->get_parameter("cpu_batch.poll", poll_batch);
 
+  params.params.moe_cache_fit_keep.threads_batch =
+      params.params.cpuparams_batch.n_threads > 0;
   if (params.params.cpuparams_batch.n_threads < 0) {
     params.params.cpuparams_batch.n_threads = common_cpu_get_num_math();
   }
@@ -834,6 +896,7 @@ LlamaParams llama_utils::get_llama_params(
   // ============================================================
   node->get_parameter("prompt.chat_input_special",
                       params.params.chat_input_special);
+  node->get_parameter("prompt.prompt_hints", params.params.prompt_hints);
   node->get_parameter("prompt.prefix", params.params.input_prefix);
   node->get_parameter("prompt.suffix", params.params.input_suffix);
   node->get_parameter("prompt.stopping_words", stopping_words);
@@ -1027,6 +1090,11 @@ LlamaParams llama_utils::get_llama_params(
   // ============================================================
   node->get_parameter("cache.type_k", cache_type_k);
   node->get_parameter("cache.type_v", cache_type_v);
+  node->get_parameter("cache.act_type", cache_type_act);
+  node->get_parameter("cache.type_act", cache_type_act_alias);
+  if (cache_type_act == "f32" && cache_type_act_alias != "f32") {
+    cache_type_act = cache_type_act_alias;
+  }
   node->get_parameter("cache.n_cache_reuse", params.params.n_cache_reuse);
   node->get_parameter("cache.cache_prompt", params.params.cache_prompt);
   node->get_parameter("cache.n_ctx_checkpoints",
@@ -1036,8 +1104,28 @@ LlamaParams llama_utils::get_llama_params(
   node->get_parameter("cache.cache_ram_mib", params.params.cache_ram_mib);
   node->get_parameter("cache.cache_ram_explicit",
                       params.params.cache_ram_explicit);
+  node->get_parameter("cache.cache_disk_path", params.params.cache_disk_path);
+  node->get_parameter("cache.cache_disk_max_size_mib",
+                      params.params.cache_disk_max_size_mib);
+  node->get_parameter("cache.cache_disk_min_tokens",
+                      params.params.cache_disk_min_tokens);
   node->get_parameter("cache.kv_unified_per_slot",
                       params.params.kv_unified_per_slot);
+  node->get_parameter("cache.moe_cache_fit", params.params.moe_cache_fit);
+
+  if (params.params.cache_disk_max_size_mib == 0 ||
+      params.params.cache_disk_max_size_mib < -1) {
+    RCLCPP_WARN(node->get_logger(),
+                "cache.cache_disk_max_size_mib must be -1 (no limit) or "
+                "positive, using -1");
+    params.params.cache_disk_max_size_mib = -1;
+  }
+
+  if (params.params.cache_disk_min_tokens < 0) {
+    RCLCPP_WARN(node->get_logger(),
+                "cache.cache_disk_min_tokens cannot be negative, using 0");
+    params.params.cache_disk_min_tokens = 0;
+  }
 
   // moe_cache_mib: MiB -> bytes, non-positive disables the MoE expert cache
   {
@@ -1054,6 +1142,23 @@ LlamaParams llama_utils::get_llama_params(
     params.params.moe_cache_size = (size_t)moe_cache_mib * 1024 * 1024;
   }
 
+  // moe_cache_host_mib: MiB -> bytes, host RAM tier of the MoE cache
+  {
+    int32_t moe_cache_host_mib = 0;
+    node->get_parameter("cache.moe_cache_host_mib", moe_cache_host_mib);
+
+    if (moe_cache_host_mib < 0) {
+      RCLCPP_WARN(node->get_logger(),
+                  "cache.moe_cache_host_mib cannot be negative, disabling the "
+                  "MoE host cache");
+      moe_cache_host_mib = 0;
+    }
+
+    params.params.moe_cache_host_size =
+        (size_t)moe_cache_host_mib * 1024 * 1024;
+    params.params.moe_cache_fit_keep.host_size = moe_cache_host_mib > 0;
+  }
+
   // moe_cache_cpu_share: fraction of MoE cache misses computed on the CPU
   {
     node->get_parameter("cache.moe_cache_cpu_share",
@@ -1067,10 +1172,23 @@ LlamaParams llama_utils::get_llama_params(
       params.params.moe_cache_cpu_share =
           std::clamp(params.params.moe_cache_cpu_share, 0.0f, 1.0f);
     }
+
+    params.params.moe_cache_fit_keep.cpu_share =
+        params.params.moe_cache_cpu_share != 0.0f;
   }
 
   params.params.cache_type_k = kv_cache_type_from_str(cache_type_k);
   params.params.cache_type_v = kv_cache_type_from_str(cache_type_v);
+  params.params.act_type = activation_type_from_str(cache_type_act);
+
+  // Leave room for the host prompt cache when fitting the MoE cache
+  if (params.params.moe_cache_fit) {
+    const int32_t cache_ram_mib = params.params.cache_ram_mib < 0
+                                      ? common_params{}.cache_ram_mib
+                                      : params.params.cache_ram_mib;
+    params.params.moe_cache_fit_ram =
+        static_cast<size_t>(cache_ram_mib) * 1024 * 1024;
+  }
 
   // ============================================================
   // Fit parameters (fit.*)
@@ -1086,6 +1204,20 @@ LlamaParams llama_utils::get_llama_params(
                       params.params.speculative.draft.n_max);
   node->get_parameter("speculative.draft.n_min",
                       params.params.speculative.draft.n_min);
+
+  // The ROS declaration always supplies n_max; treat the default as unset so
+  // speculative methods with their own default (draft-dfly) can pick it.
+  {
+    const auto overrides =
+        node->get_node_parameters_interface()->get_parameter_overrides();
+    bool n_max_explicit_param = false;
+    node->get_parameter("speculative.draft.n_max_explicit",
+                        n_max_explicit_param);
+    params.params.speculative.draft.n_max_explicit =
+        n_max_explicit_param ||
+        overrides.find("speculative.draft.n_max") != overrides.end() ||
+        params.params.speculative.draft.n_max != DEFAULT_SPEC_DRAFT_N_MAX;
+  }
   node->get_parameter("speculative.draft.p_min", speculative_p_min);
   node->get_parameter("speculative.draft.p_split", speculative_p_split);
   node->get_parameter("speculative.draft.n_gpu_layers",
@@ -1258,6 +1390,10 @@ LlamaParams llama_utils::get_llama_params(
       "speculative.ngram_cache.lookup_cache_dynamic",
       params.params.speculative.ngram_cache.lookup_cache_dynamic);
 
+  // The draft/MTP context is created with the target context as its
+  // ctx_other (common_speculative_init_from_params).
+  params.params.speculative.draft.ctx_paired = true;
+
   // Draft processing
   params.params.speculative.draft.p_split =
       static_cast<float>(speculative_p_split);
@@ -1278,6 +1414,29 @@ LlamaParams llama_utils::get_llama_params(
       params.params.speculative.types = {COMMON_SPECULATIVE_TYPE_NONE};
     } else {
       params.params.speculative.types = {spec_type};
+    }
+  }
+
+  // draft-dfly defaults and constraints (mirrors common/arg.cpp)
+  if (params.params.speculative.types.size() == 1 &&
+      params.params.speculative.types[0] ==
+          COMMON_SPECULATIVE_TYPE_DRAFT_DFLY) {
+    auto &draft = params.params.speculative.draft;
+    if (!draft.n_max_explicit) {
+      draft.n_max = 5;
+    }
+    if (draft.n_min < 0 || draft.n_min > draft.n_max) {
+      RCLCPP_WARN(node->get_logger(),
+                  "draft-dfly requires 0 <= speculative.draft.n_min <= "
+                  "speculative.draft.n_max (%d), clamping n_min",
+                  draft.n_max);
+      draft.n_min = std::clamp(draft.n_min, 0, draft.n_max);
+    }
+    if (draft.probabilistic) {
+      RCLCPP_WARN(node->get_logger(),
+                  "draft-dfly requires greedy drafting, disabling "
+                  "speculative.draft.probabilistic");
+      draft.probabilistic = false;
     }
   }
 

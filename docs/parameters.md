@@ -104,12 +104,14 @@ The following tables list all the ROS 2 parameters available when launching `lla
 
 ## Memory (`memory.*`)
 
-| Param                     | Type     | Default  | Description                                                 |
-| ------------------------- | -------- | -------- | ----------------------------------------------------------- |
-| `memory.load_mode`        | `string` | `"auto"` | Mode to load the model (auto, none, mmap, mlock, direct_io) |
-| `memory.lazy_mode`        | `string` | `"auto"` | On-demand tensor reading (off, auto, on) (requires mmap)    |
-| `memory.kv_unified`       | `bool`   | `false`  | Use unified KV cache                                        |
-| `memory.cache_idle_slots` | `bool`   | `true`   | Save and clear idle KV cache slots when a new task starts   |
+| Param                       | Type     | Default  | Description                                                                                                                                            |
+| --------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `memory.load_mode`          | `string` | `"auto"` | Mode to load the model (auto, none, mmap, mlock, direct_io)                                                                                            |
+| `memory.lazy_mode`          | `string` | `"auto"` | On-demand tensor reading (off, auto, on) (requires mmap)                                                                                               |
+| `memory.kv_unified`         | `bool`   | `false`  | Use unified KV cache                                                                                                                                   |
+| `memory.kv_unified_preempt` | `bool`   | `true`   | Preempt and recompute a request when the unified KV cache is full instead of failing (requires `memory.kv_unified`; alias: `cache.kv_unified_preempt`) |
+| `memory.kv_offload_dir`     | `string` | `""`     | Directory for the mapped K/V file of sparse attention layers (`""` = off, Linux and macOS only; alias: `cache.kv_offload_dir`)                         |
+| `memory.cache_idle_slots`   | `bool`   | `true`   | Save and clear idle KV cache slots when a new task starts                                                                                              |
 
 ## CPU (`cpu.*`)
 
@@ -160,19 +162,25 @@ The following tables list all the ROS 2 parameters available when launching `lla
 
 ## KV Cache (`cache.*`)
 
-| Param                       | Type     | Default | Description                                                                                                                      |
-| --------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `cache.type_k`              | `string` | `"f16"` | Data type for K cache: `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, or `q5_1`                      |
-| `cache.type_v`              | `string` | `"f16"` | Data type for V cache (same options as `cache.type_k`)                                                                           |
-| `cache.cache_prompt`        | `bool`   | `true`  | Enable prompt caching (reuse previously evaluated KV state)                                                                      |
-| `cache.cache_ram_mib`       | `int32`  | `8192`  | RAM limit for the prompt cache in MiB (`-1` = no limit, `0` = disable cache)                                                     |
-| `cache.cache_ram_explicit`  | `bool`   | `false` | Mark the prompt cache as explicitly configured. Decision models disable the prompt cache unless this is `true`                   |
-| `cache.moe_cache_mib`       | `int32`  | `0`     | GPU cache size in MiB for the MoE experts kept in host memory (split among GPUs like the layers; `0` = disabled)                 |
-| `cache.moe_cache_cpu_share` | `float`  | `0.0`   | Share of MoE cache misses computed on the CPU instead of being uploaded to the GPU, in `[0.0, 1.0]` (`0.0` = upload all)         |
-| `cache.n_cache_reuse`       | `int32`  | `0`     | Minimum chunk size in tokens to reuse from the KV cache via shifting (`0` = disabled)                                            |
-| `cache.n_ctx_checkpoints`   | `int32`  | `32`    | Maximum number of context checkpoints per slot (`0` = disabled)                                                                  |
-| `cache.checkpoint_min_step` | `int32`  | `256`   | Minimum spacing between context checkpoints                                                                                      |
-| `cache.kv_unified_per_slot` | `int32`  | `0`     | Context limit per parallel slot (`0` = unset). When set with `context.n_ctx: 0`, the shared KV pool is sized to `n_parallel * N` |
+| Param                           | Type     | Default | Description                                                                                                                              |
+| ------------------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `cache.type_k`                  | `string` | `"f16"` | Data type for K cache: `f32`, `f16`, `bf16`, `f8_e4m3`, `q8_0`, `q4_0`, `q4_1`, `iq4_nl`, `q5_0`, or `q5_1`                              |
+| `cache.type_v`                  | `string` | `"f16"` | Data type for V cache (same options as `cache.type_k`)                                                                                   |
+| `cache.act_type`                | `string` | `"f32"` | Activation data type: `f32` or `bf16` (BF16 is used only where the model and devices support it, otherwise F32; alias: `cache.type_act`) |
+| `cache.cache_prompt`            | `bool`   | `true`  | Enable prompt caching (reuse previously evaluated KV state)                                                                              |
+| `cache.cache_ram_mib`           | `int32`  | `8192`  | RAM limit for the prompt cache in MiB (`-1` = no limit, `0` = disable cache)                                                             |
+| `cache.cache_ram_explicit`      | `bool`   | `false` | Mark the prompt cache as explicitly configured. Decision models disable the prompt cache unless this is `true`                           |
+| `cache.cache_disk_path`         | `string` | `""`    | Experimental directory for the disk prompt cache (requires the RAM prompt cache)                                                         |
+| `cache.cache_disk_max_size_mib` | `int32`  | `-1`    | Maximum disk prompt cache size in MiB (`-1` = no limit)                                                                                  |
+| `cache.cache_disk_min_tokens`   | `int32`  | `1024`  | Minimum number of prompt tokens saved to the disk prompt cache                                                                           |
+| `cache.moe_cache_mib`           | `int32`  | `0`     | GPU cache size in MiB for the MoE experts kept in host memory (split among GPUs like the layers; `0` = disabled)                         |
+| `cache.moe_cache_host_mib`      | `int32`  | `0`     | Host RAM tier in MiB for the MoE experts read from the model files (`0` = disabled)                                                      |
+| `cache.moe_cache_cpu_share`     | `float`  | `0.0`   | Share of MoE cache misses computed on the CPU instead of being uploaded to the GPU, in `[0.0, 1.0]` (`0.0` = upload all)                 |
+| `cache.moe_cache_fit`           | `bool`   | `false` | Automatically pick unset MoE cache arguments (experts placement, cache sizes, load mode, threads, batch sizes) from free memory          |
+| `cache.n_cache_reuse`           | `int32`  | `0`     | Minimum chunk size in tokens to reuse from the KV cache via shifting (`0` = disabled)                                                    |
+| `cache.n_ctx_checkpoints`       | `int32`  | `32`    | Maximum number of context checkpoints per slot (`0` = disabled)                                                                          |
+| `cache.checkpoint_min_step`     | `int32`  | `256`   | Minimum spacing between context checkpoints                                                                                              |
+| `cache.kv_unified_per_slot`     | `int32`  | `0`     | Context limit per parallel slot (`0` = unset). When set with `context.n_ctx: 0`, the shared KV pool is sized to `n_parallel * N`         |
 
 ## Fit Parameters (`fit.*`)
 
@@ -187,19 +195,20 @@ Speculative decoding uses draft tokens to accelerate generation, then verifies t
 
 **Note:** Speculative decoding requires `context.n_parallel: 1` (single slot) and is not supported with embedding/reranking models.
 
-| Param                     | Type       | Default  | Description                                                                                                                                                                                                                      |
-| ------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `speculative.type`        | `string`   | `"none"` | Speculative decoding type: `none`, `draft-simple`, `draft-eagle3`, `draft-mtp`, `draft-dflash`, `draft-dspark`, `draft-dflash2`, `draft-lilicorr`, `ngram-simple`, `ngram-map-k`, `ngram-map-k4v`, `ngram-mod`, or `ngram-cache` |
-| `speculative.synth_len`   | `double`   | `-1.0`   | Target mean synthetic acceptance length, including the target token (benchmarking only, `-1.0` = disabled)                                                                                                                       |
-| `speculative.synth_rates` | `double[]` | `[]`     | Unconditional per-position synthetic acceptance probabilities (benchmarking only)                                                                                                                                                |
+| Param                     | Type       | Default  | Description                                                                                                                                                                                                                                    |
+| ------------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `speculative.type`        | `string`   | `"none"` | Speculative decoding type: `none`, `draft-simple`, `draft-eagle3`, `draft-mtp`, `draft-dfly`, `draft-dflash`, `draft-dspark`, `draft-dflash2`, `draft-lilicorr`, `ngram-simple`, `ngram-map-k`, `ngram-map-k4v`, `ngram-mod`, or `ngram-cache` |
+| `speculative.synth_len`   | `double`   | `-1.0`   | Target mean synthetic acceptance length, including the target token (benchmarking only, `-1.0` = disabled)                                                                                                                                     |
+| `speculative.synth_rates` | `double[]` | `[]`     | Unconditional per-position synthetic acceptance probabilities (benchmarking only)                                                                                                                                                              |
 
 ### Draft Model (`speculative.draft.*`)
 
-Used with draft-model-based types (`draft-simple`, `draft-eagle3`, `draft-mtp`, `draft-dflash`, `draft-dspark`, `draft-dflash2`, `draft-lilicorr`).
+Used with draft-model-based types (`draft-simple`, `draft-eagle3`, `draft-mtp`, `draft-dfly`, `draft-dflash`, `draft-dspark`, `draft-dflash2`, `draft-lilicorr`).
 
 | Param                                     | Type       | Default | Description                                                                                                                                                                                             |
 | ----------------------------------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `speculative.draft.n_max`                 | `int32`    | `16`    | Maximum number of tokens to draft per speculative step                                                                                                                                                  |
+| `speculative.draft.n_max`                 | `int32`    | `16`    | Maximum number of tokens to draft per speculative step (`draft-dfly` defaults to `5` when `n_max` is left at its default)                                                                               |
+| `speculative.draft.n_max_explicit`        | `bool`     | `false` | Mark `speculative.draft.n_max` as explicitly set, preventing `draft-dfly` from applying its default of `5`                                                                                              |
 | `speculative.draft.n_min`                 | `int32`    | `0`     | Minimum number of draft tokens required to attempt verification. If the draft model produces fewer tokens than this, the draft is discarded and a single token is generated instead. `0` is recommended |
 | `speculative.draft.p_min`                 | `double`   | `0.75`  | Minimum probability threshold for draft tokens (greedy)                                                                                                                                                 |
 | `speculative.draft.p_split`               | `double`   | `0.1`   | Split probability threshold for speculative sampling                                                                                                                                                    |
@@ -294,6 +303,7 @@ Used with `speculative.type: ngram-cache`. Self-speculative decoding with a 3-le
 | `prompt.system_prompt_type` | `string`   | `""`    | System prompt type (loads from a predefined YAML in `llama_ros/prompts/`)                                   |
 | `prompt.chat_template_file` | `string`   | `""`    | Path to a Jinja chat template file                                                                          |
 | `prompt.chat_input_special` | `bool`     | `true`  | Parse special tokens from user chat input messages; when false, special tokens in user input are plain text |
+| `prompt.prompt_hints`       | `bool`     | `true`  | Add tool-choice hints to chat prompts                                                                       |
 | `prompt.stopping_words`     | `string[]` | `[]`    | List of words/tokens that stop generation                                                                   |
 
 ## LoRA Adapters (`lora.*`)

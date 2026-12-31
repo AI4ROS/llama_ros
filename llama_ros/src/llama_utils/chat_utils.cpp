@@ -386,6 +386,7 @@ llama_utils::ChatCompletionsContext llama_utils::prepare_chat_completions_call(
   // Get model chat template
   auto tmpls = llama->get_chat_formatter();
   auto session_inputs = llama_utils::parse_chat_completions_goal(goal);
+  session_inputs.prompt_hints = llama->params.prompt_hints;
 
   ctx.chat_session = llama_utils::prepare_chat_session(
       tmpls->get_templates(), llama->get_vocab(), session_inputs);

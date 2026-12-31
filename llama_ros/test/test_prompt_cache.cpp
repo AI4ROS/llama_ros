@@ -20,10 +20,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#include <filesystem>
 #include <gtest/gtest.h>
 #include <memory>
 #include <string>
 #include <thread>
+#include <unistd.h>
 
 #include "huggingface_hub.h"
 #include "llama_ros/llama.hpp"
@@ -119,6 +121,50 @@ TEST(PromptCacheTest, DropsObsoleteEntries) {
   const PromptCacheEntry *best = cache.find_best({1, 2, 3, 4, 5});
   ASSERT_NE(best, nullptr);
   EXPECT_EQ(best, e2);
+}
+
+TEST(PromptCacheTest, DiskTierSavesAndLoads) {
+  const auto dir =
+      std::filesystem::temp_directory_path() /
+      ("llama_ros_prompt_cache_test_" + std::to_string(::getpid()));
+  std::filesystem::remove_all(dir);
+
+  {
+    PromptCache cache(1, 0, dir.string(), -1, 2, "compat");
+    ASSERT_TRUE(cache.disk_enabled());
+
+    PromptCacheEntry *entry = cache.alloc({1, 2, 3, 4});
+    ASSERT_NE(entry, nullptr);
+    entry->state.n_tokens = 4;
+    entry->state.pos_min = 0;
+    entry->state.pos_max = 3;
+    entry->state.data_tgt.assign({1, 2, 3, 4});
+    entry->state.data_dft.assign({5, 6});
+    entry->state.data_spec.assign({7});
+    EXPECT_TRUE(cache.save_to_disk(*entry));
+
+    PromptCacheEntry short_entry;
+    short_entry.tokens = {9};
+    short_entry.state.data_tgt.assign({1});
+    EXPECT_FALSE(cache.save_to_disk(short_entry));
+  }
+
+  {
+    PromptCache cache(1, 0, dir.string(), -1, 2, "compat");
+    auto best = cache.find_best_on_disk({1, 2, 3, 4, 5}, false);
+    ASSERT_TRUE(best.has_value());
+    EXPECT_EQ(best->tokens, (std::vector<llama_token>{1, 2, 3, 4}));
+    EXPECT_EQ(best->state.data_tgt, (common_state_data{1, 2, 3, 4}));
+    EXPECT_EQ(best->state.data_dft, (common_state_data{5, 6}));
+    EXPECT_EQ(best->state.data_spec, (std::vector<uint8_t>{7}));
+    EXPECT_TRUE(cache.find_best_on_disk({1, 2, 3, 4, 5}, true).has_value());
+
+    PromptCache other_compat(1, 0, dir.string(), -1, 2, "other");
+    EXPECT_FALSE(
+        other_compat.find_best_on_disk({1, 2, 3, 4, 5}, false).has_value());
+  }
+
+  std::filesystem::remove_all(dir);
 }
 
 /**

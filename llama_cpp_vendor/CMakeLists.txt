@@ -9,7 +9,7 @@ find_package(Threads REQUIRED)
 FetchContent_Declare(
   llama
   GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
-  GIT_TAG        v1.2.0
+  GIT_TAG        v1.3.0
   GIT_SHALLOW    FALSE
 )
 
@@ -158,6 +158,7 @@ add_library(mtmd
   ${llama_SOURCE_DIR}/tools/mtmd/models/glm4v.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/granite-speech.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/granite4-vision.cpp
+  ${llama_SOURCE_DIR}/tools/mtmd/models/granite-docling-v2.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/hunyuanvl.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/hy-v4.cpp
   ${llama_SOURCE_DIR}/tools/mtmd/models/inkling2v.cpp
