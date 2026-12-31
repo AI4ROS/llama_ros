@@ -85,6 +85,12 @@ public:
    * Initializes the node and sets up the necessary services and actions.
    */
   LlamaNode();
+
+  /**
+   * @brief Destroys the LlamaNode instance.
+   *
+   * Stops workers and releases resources owned by the node.
+   */
   ~LlamaNode() override;
 
   /**

@@ -65,6 +65,7 @@ public:
   virtual ~RequestHandler() = default;
 
 protected:
+  /// @brief Llama instance that owns this handler.
   Llama *llama_;
 
   // Declare friendship with Llama to access protected members
@@ -76,6 +77,11 @@ protected:
  */
 class EmbeddingRequestHandler : public RequestHandler {
 public:
+  /**
+   * @brief Constructor for EmbeddingRequestHandler.
+   *
+   * @param llama Pointer to the Llama instance that owns this handler.
+   */
   explicit EmbeddingRequestHandler(Llama *llama) : RequestHandler(llama) {}
 
   /**
@@ -87,6 +93,14 @@ public:
   void handle(const std::string &input_prompt, ServerSlot *slot);
 
 private:
+  /**
+   * @brief Truncates a token sequence to the given limit.
+   *
+   * @param tokens Input tokens.
+   * @param limit_size Maximum number of tokens to keep.
+   * @param add_eos Whether to append EOS when missing.
+   * @return The truncated token sequence.
+   */
   std::vector<llama_token>
   truncate_tokens(const std::vector<llama_token> &tokens, int limit_size,
                   bool add_eos = true);
@@ -97,6 +111,11 @@ private:
  */
 class RerankRequestHandler : public RequestHandler {
 public:
+  /**
+   * @brief Constructor for RerankRequestHandler.
+   *
+   * @param llama Pointer to the Llama instance that owns this handler.
+   */
   explicit RerankRequestHandler(Llama *llama) : RequestHandler(llama) {}
 
   /**
@@ -110,6 +129,14 @@ public:
               ServerSlot *slot);
 
 private:
+  /**
+   * @brief Truncates a token sequence to the given limit.
+   *
+   * @param tokens Input tokens.
+   * @param limit_size Maximum number of tokens to keep.
+   * @param add_eos Whether to append EOS when missing.
+   * @return The truncated token sequence.
+   */
   std::vector<llama_token>
   truncate_tokens(const std::vector<llama_token> &tokens, int limit_size,
                   bool add_eos = true);
@@ -120,6 +147,11 @@ private:
  */
 class DecisionRequestHandler : public RequestHandler {
 public:
+  /**
+   * @brief Constructor for DecisionRequestHandler.
+   *
+   * @param llama Pointer to the Llama instance that owns this handler.
+   */
   explicit DecisionRequestHandler(Llama *llama) : RequestHandler(llama) {}
 
   /**
@@ -147,6 +179,11 @@ public:
  */
 class CompletionRequestHandler : public RequestHandler {
 public:
+  /**
+   * @brief Constructor for CompletionRequestHandler.
+   *
+   * @param llama Pointer to the Llama instance that owns this handler.
+   */
   explicit CompletionRequestHandler(Llama *llama) : RequestHandler(llama) {}
 
   /**
@@ -170,6 +207,11 @@ public:
  */
 class ChatCompletionRequestHandler : public RequestHandler {
 public:
+  /**
+   * @brief Constructor for ChatCompletionRequestHandler.
+   *
+   * @param llama Pointer to the Llama instance that owns this handler.
+   */
   explicit ChatCompletionRequestHandler(Llama *llama) : RequestHandler(llama) {}
 
   /**

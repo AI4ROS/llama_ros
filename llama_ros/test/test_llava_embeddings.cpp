@@ -40,8 +40,14 @@ constexpr size_t kEmbeddingDim = 768;
 constexpr const char *kMediaMarker = "<__media__>";
 } // namespace
 
+/**
+ * @brief Test fixture: Llava embeddings test.
+ */
 class LlavaEmbeddingsTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -80,6 +86,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llava) {
       llava->cancel();
@@ -91,6 +100,12 @@ protected:
     params.reset();
   }
 
+  /**
+   * @brief Encodes a solid-color test image as JPEG.
+   *
+   * @param color Image color.
+   * @return JPEG bytes.
+   */
   std::vector<uint8_t> make_image(const cv::Scalar &color) {
     cv::Mat image(64, 64, CV_8UC3, color);
     std::vector<uchar> buffer;
@@ -98,6 +113,11 @@ protected:
     return std::vector<uint8_t>(buffer.begin(), buffer.end());
   }
 
+  /**
+   * @brief Verifies an embedding result has the expected shape and norm.
+   *
+   * @param emb Embedding result.
+   */
   static void
   expect_embedding(const llama_ros::ServerTaskResultEmbedding &emb) {
     ASSERT_EQ(emb.embeddings.size(), 1u);
@@ -116,6 +136,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Text only embedding has full output dimension.
+ */
 TEST_F(LlavaEmbeddingsTest, TextOnlyEmbeddingHasFullOutputDimension) {
   auto result = llava->generate_embeddings(
       "task: sentence similarity | query: hello world");
@@ -123,20 +146,32 @@ TEST_F(LlavaEmbeddingsTest, TextOnlyEmbeddingHasFullOutputDimension) {
   expect_embedding(result.value());
 }
 
+/**
+ * @brief Marker count mismatch fails.
+ */
 TEST_F(LlavaEmbeddingsTest, MarkerCountMismatchFails) {
   ASSERT_TRUE(llava->load_mtmds({make_image(cv::Scalar(0, 0, 255))}, false));
   auto result = llava->generate_embeddings("no marker in this prompt");
   EXPECT_TRUE(result.is_error());
 }
 
+/**
+ * @brief Marker without media fails.
+ */
 TEST_F(LlavaEmbeddingsTest, MarkerWithoutMediaFails) {
   auto result = llava->generate_embeddings(std::string("a prompt with ") +
                                            kMediaMarker + " but no media");
   EXPECT_TRUE(result.is_error());
 }
 
+/**
+ * @brief Test fixture: Llava embeddings parallel test.
+ */
 class LlavaEmbeddingsParallelTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -175,6 +210,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llava) {
       llava->cancel();
@@ -191,6 +229,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Media with multiple parallel slots fails.
+ */
 TEST_F(LlavaEmbeddingsParallelTest, MediaWithMultipleParallelSlotsFails) {
   cv::Mat image(64, 64, CV_8UC3, cv::Scalar(0, 0, 255));
   std::vector<uchar> buffer;
@@ -202,6 +243,9 @@ TEST_F(LlavaEmbeddingsParallelTest, MediaWithMultipleParallelSlotsFails) {
   EXPECT_TRUE(result.is_error());
 }
 
+/**
+ * @brief Media is decoded with whole prompt.
+ */
 TEST_F(LlavaEmbeddingsTest, MediaIsDecodedWithWholePrompt) {
   ASSERT_TRUE(llava->load_mtmds({make_image(cv::Scalar(0, 0, 255))}, false));
 
@@ -220,6 +264,9 @@ TEST_F(LlavaEmbeddingsTest, MediaIsDecodedWithWholePrompt) {
   EXPECT_NEAR(prefix_first.value().n_tokens, media_first.value().n_tokens, 4);
 }
 
+/**
+ * @brief Interleaved embedding is deterministic.
+ */
 TEST_F(LlavaEmbeddingsTest, InterleavedEmbeddingIsDeterministic) {
   ASSERT_TRUE(llava->load_mtmds({make_image(cv::Scalar(255, 0, 0))}, false));
 
@@ -242,6 +289,9 @@ TEST_F(LlavaEmbeddingsTest, InterleavedEmbeddingIsDeterministic) {
   }
 }
 
+/**
+ * @brief Different images produce different embeddings.
+ */
 TEST_F(LlavaEmbeddingsTest, DifferentImagesProduceDifferentEmbeddings) {
   ASSERT_TRUE(llava->load_mtmds({make_image(cv::Scalar(0, 0, 255))}, false));
   auto red = llava->generate_embeddings("a solid color <__media__>");

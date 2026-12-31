@@ -99,8 +99,13 @@ public:
   void notify_slot_available();
 
 private:
+  /// @brief Reference to the managed slot vector.
   std::vector<ServerSlot> &server_slots_;
+
+  /// @brief Mutex protecting slot state transitions.
   std::mutex slot_mutex_;
+
+  /// @brief Condition variable signaled when a slot becomes available.
   std::condition_variable slot_cv_;
 };
 

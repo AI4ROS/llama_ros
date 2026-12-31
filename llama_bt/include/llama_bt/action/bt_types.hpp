@@ -44,7 +44,9 @@
 #include "llama_msgs/msg/response.hpp"
 
 #if not defined(BTV3)
-// Allow bi-directional convertion to JSON
+/**
+ * @brief JSON conversion for `llama_msgs::msg::Response`.
+ */
 BT_JSON_CONVERTER(llama_msgs::msg::Response, response) {
   add_field("text", &response.text);
   add_field("tokens", &response.tokens);

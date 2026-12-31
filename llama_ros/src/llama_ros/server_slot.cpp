@@ -28,6 +28,12 @@ using namespace llama_ros;
 
 namespace {
 
+/**
+ * @brief Builds a raw assistant message, splitting a think block if present.
+ *
+ * @param generated_text Generated text to parse.
+ * @return Recovered assistant chat message.
+ */
 common_chat_msg recover_raw_chat_message(const std::string &generated_text) {
   common_chat_msg message;
   message.role = "assistant";

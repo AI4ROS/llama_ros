@@ -38,6 +38,7 @@ namespace llama_ros {
 
 // Forward declaration
 struct ServerTaskResult;
+/// @brief Owning pointer to a task result.
 using ServerTaskResultPtr = std::unique_ptr<ServerTaskResult>;
 
 /**
@@ -122,13 +123,25 @@ public:
   void clear_cancel(uint64_t goal_id);
 
 private:
+  /// @brief Mutex protecting the cancellation set.
   std::mutex cancel_mutex_;
+
+  /// @brief Goal IDs marked for cancellation.
   std::unordered_set<uint64_t> canceled_goals_;
+
+  /// @brief Pending promises indexed by goal ID.
   std::unordered_map<uint64_t, std::promise<ServerTaskResultPtr>> pending_;
+
+  /// @brief Mutex protecting pending promises.
   std::mutex pending_mutex_;
 
+  /// @brief Mutex protecting the completion queue.
   std::mutex done_mutex_;
+
+  /// @brief Condition variable signaled when a task completes.
   std::condition_variable done_cv_;
+
+  /// @brief Queue of completed goal IDs.
   std::queue<uint64_t> done_queue_;
 };
 

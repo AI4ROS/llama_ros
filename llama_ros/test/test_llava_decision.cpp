@@ -33,8 +33,14 @@
 #include "llama_utils/llama_params.hpp"
 #include "llava_ros/llava.hpp"
 
+/**
+ * @brief Test fixture: Llava decision test.
+ */
 class LlavaDecisionTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -71,6 +77,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llava) {
       llava->cancel();
@@ -87,6 +96,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Answers question with image.
+ */
 TEST_F(LlavaDecisionTest, AnswersQuestionWithImage) {
   cv::Mat image(64, 64, CV_8UC3, cv::Scalar(255, 0, 0));
   std::vector<uchar> buffer;
@@ -123,8 +135,14 @@ TEST_F(LlavaDecisionTest, AnswersQuestionWithImage) {
   EXPECT_EQ(results2[0].value().keys.size(), 3u);
 }
 
+/**
+ * @brief Test fixture: Llava clef decision test.
+ */
 class LlavaClefDecisionTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     const char *model_path = std::getenv("LLAMA_ROS_TEST_CLEF_MODEL");
     const char *mmproj_path = std::getenv("LLAMA_ROS_TEST_CLEF_MMPROJ");
@@ -156,6 +174,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llava) {
       llava->cancel();
@@ -172,6 +193,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Answers questions with image.
+ */
 TEST_F(LlavaClefDecisionTest, AnswersQuestionsWithImage) {
   // synthetic scene: a green gradient with a blue rectangle
   cv::Mat image(256, 256, CV_8UC3);

@@ -34,6 +34,9 @@
 using llama_ros::PromptCache;
 using llama_ros::PromptCacheEntry;
 
+/**
+ * @brief Disabled at zero mib.
+ */
 TEST(PromptCacheTest, DisabledAtZeroMib) {
   PromptCache cache(0);
 
@@ -42,6 +45,9 @@ TEST(PromptCacheTest, DisabledAtZeroMib) {
   EXPECT_EQ(cache.find_best({1, 2, 3}), nullptr);
 }
 
+/**
+ * @brief Alloc and evict by bytes.
+ */
 TEST(PromptCacheTest, AllocAndEvictByBytes) {
   PromptCache cache(1); // 1 MiB
 
@@ -62,6 +68,9 @@ TEST(PromptCacheTest, AllocAndEvictByBytes) {
   ASSERT_NE(cache.find_best({4, 5, 6}), nullptr);
 }
 
+/**
+ * @brief Finds best entry and rejects low overlap.
+ */
 TEST(PromptCacheTest, FindsBestEntryAndRejectsLowOverlap) {
   PromptCache cache(-1); // unlimited
 
@@ -77,6 +86,9 @@ TEST(PromptCacheTest, FindsBestEntryAndRejectsLowOverlap) {
   EXPECT_EQ(cache.find_best({1, 9, 9, 9, 9}), nullptr);
 }
 
+/**
+ * @brief Finds only full prefix entries.
+ */
 TEST(PromptCacheTest, FindsOnlyFullPrefixEntries) {
   PromptCache cache(-1); // unlimited
 
@@ -94,6 +106,9 @@ TEST(PromptCacheTest, FindsOnlyFullPrefixEntries) {
   EXPECT_EQ(cache.find_best_prefix({10, 20, 30}), nullptr);
 }
 
+/**
+ * @brief Skips contained prompt.
+ */
 TEST(PromptCacheTest, SkipsContainedPrompt) {
   PromptCache cache(-1);
 
@@ -105,6 +120,9 @@ TEST(PromptCacheTest, SkipsContainedPrompt) {
   EXPECT_EQ(cache.alloc({1, 2, 3}), nullptr);
 }
 
+/**
+ * @brief Drops obsolete entries.
+ */
 TEST(PromptCacheTest, DropsObsoleteEntries) {
   PromptCache cache(-1);
 
@@ -123,6 +141,9 @@ TEST(PromptCacheTest, DropsObsoleteEntries) {
   EXPECT_EQ(best, e2);
 }
 
+/**
+ * @brief Disk tier saves and loads.
+ */
 TEST(PromptCacheTest, DiskTierSavesAndLoads) {
   const auto dir =
       std::filesystem::temp_directory_path() /
@@ -175,6 +196,9 @@ TEST(PromptCacheTest, DiskTierSavesAndLoads) {
  */
 class HybridPromptCacheTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     auto result = huggingface_hub::hf_hub_download_with_shards(
         "ggml-org/tinyopenjev-for-testing-gguf",
@@ -205,6 +229,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (this->llama) {
       this->llama->cancel();
@@ -214,6 +241,9 @@ protected:
     }
   }
 
+  /**
+   * @brief Reserves an available server slot for the test.
+   */
   void reserve() {
     auto *slot = this->llama->wait_for_available_slot();
     ASSERT_NE(slot, nullptr);
@@ -227,6 +257,9 @@ protected:
   uint64_t goal = 9401;
 };
 
+/**
+ * @brief Diverging prompt falls back to cold start.
+ */
 TEST_F(HybridPromptCacheTest, DivergingPromptFallsBackToColdStart) {
   std::string prefix;
   for (int i = 0; i < 8; ++i) {

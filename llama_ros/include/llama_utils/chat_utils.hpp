@@ -110,6 +110,11 @@ inline size_t validate_utf8(const std::string &text) {
   return len;
 }
 
+/**
+ * @brief Generates a random alphanumeric string of the default length.
+ *
+ * @return A random alphanumeric string of 32 characters.
+ */
 static inline std::string random_string() { return random_string(32); }
 
 /**
@@ -235,7 +240,10 @@ generate_chat_completions_feedback(
  * @brief Represents the context for chat completions.
  */
 struct ChatCompletionsContext {
+  /// @brief Chat session owning the rendered prompt and response parser.
   common_chat_session chat_session;
+
+  /// @brief Sampling parameters for the chat completion.
   common_params_sampling sparams;
 };
 
@@ -243,9 +251,16 @@ struct ChatCompletionsContext {
  * @brief Represents the context for text completions.
  */
 struct CompletionContext {
+  /// @brief Prompt to complete.
   std::string prompt;
+
+  /// @brief Sampling parameters for the completion.
   common_params_sampling sparams;
+
+  /// @brief Stop sequences terminating generation.
   std::vector<std::string> stop;
+
+  /// @brief Whether to reset the slot context before processing.
   bool reset;
 };
 

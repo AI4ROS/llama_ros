@@ -41,13 +41,24 @@
 #include "nlohmann/json.hpp"
 #include "utils/test_action_server.hpp"
 
+/**
+ * @brief Test action server for chat completion action tests.
+ */
 class GenerateResponseActionServer
     : public TestActionServer<llama_msgs::action::GenerateChatCompletions> {
 public:
+  /**
+   * @brief Constructs the test chat completion action server.
+   */
   GenerateResponseActionServer()
       : TestActionServer("generate_chat_completions") {}
 
 protected:
+  /**
+   * @brief Completes a goal with a canned chat response.
+   *
+   * @param goal_handle Goal handle being executed.
+   */
   void execute(const typename std::shared_ptr<rclcpp_action::ServerGoalHandle<
                    llama_msgs::action::GenerateChatCompletions>>
                    goal_handle) override {
@@ -73,8 +84,14 @@ protected:
   }
 };
 
+/**
+ * @brief Test fixture: Generate chat action test fixture.
+ */
 class GenerateChatActionTestFixture : public ::testing::Test {
 public:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     rclcpp::init(0, nullptr);
 
@@ -115,6 +132,9 @@ public:
     std::replace(messages_data.begin(), messages_data.end(), '"', '\'');
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     tree_.reset();
     executor_.reset();
@@ -139,6 +159,9 @@ protected:
   std::string messages_data;
 };
 
+/**
+ * @brief Test chat ports.
+ */
 TEST_F(GenerateChatActionTestFixture, test_chat_ports) {
 
   std::string xml_txt;
@@ -208,6 +231,9 @@ TEST_F(GenerateChatActionTestFixture, test_chat_ports) {
             "auto");
 }
 
+/**
+ * @brief Test chat tick.
+ */
 TEST_F(GenerateChatActionTestFixture, test_chat_tick) {
 
   std::string xml_txt;

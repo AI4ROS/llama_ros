@@ -23,7 +23,9 @@
 #include <string>
 
 namespace llama_bt {
-// Macro to remove boiler plate when using getInputPortOrBlackboard
+/**
+ * @brief Macro to read a value from an input port or the blackboard.
+ */
 #define getInputOrBlackboard(name, value)                                      \
   getInputPortOrBlackboard(*this, *(this->config().blackboard), name, value);
 
@@ -453,45 +455,80 @@ protected:
     config().blackboard->set("number_recoveries", recovery_count); // NOLINT
   }
 
+  /// @brief Name of the action used by this node.
   std::string action_name_;
+
+  /// @brief Action client for the configured action type.
   typename std::shared_ptr<rclcpp_action::Client<ActionT>> action_client_;
 
   // All ROS2 actions have a goal and a result
+  /// @brief Goal sent to the action server.
   typename ActionT::Goal goal_;
+
+  /// @brief Whether the goal was updated by the node.
   bool goal_updated_{false};
+
+  /// @brief Whether the action result is available.
   bool goal_result_available_{false};
+
+  /// @brief Handle of the currently active goal.
   typename rclcpp_action::ClientGoalHandle<ActionT>::SharedPtr goal_handle_;
+
+  /// @brief Result returned by the action server.
   typename rclcpp_action::ClientGoalHandle<ActionT>::WrappedResult result_;
 
   // To handle feedback from action server
+  /// @brief Latest feedback received from the action server.
   std::shared_ptr<const typename ActionT::Feedback> feedback_;
 
   // The node that will be used for any ROS operations
+  /// @brief ROS node used for action operations.
   rclcpp::Node::SharedPtr node_;
+
+  /// @brief Callback group used by the action client.
   rclcpp::CallbackGroup::SharedPtr callback_group_;
+
+  /// @brief Executor spinning the action callback group.
   rclcpp::executors::SingleThreadedExecutor callback_group_executor_;
 
   // The timeout value while waiting for response from a server when a
   // new action goal is sent or canceled
+  /// @brief Timeout while waiting for the action server.
   std::chrono::milliseconds server_timeout_;
 
   // The timeout value for BT loop execution
+  /// @brief Maximum duration of one BT tick loop.
   std::chrono::milliseconds max_timeout_;
 
   // The timeout value for waiting for a service to response
+  /// @brief Timeout while waiting for the action server to become available.
   std::chrono::milliseconds wait_for_service_timeout_;
 
   // To track the action server acknowledgement when a new goal is sent
+  /// @brief Future tracking acknowledgment of a sent goal.
   std::shared_ptr<std::shared_future<
       typename rclcpp_action::ClientGoalHandle<ActionT>::SharedPtr>>
       future_goal_handle_;
+
+  /// @brief Time at which the current goal was sent.
   rclcpp::Time time_goal_sent_;
 
   // Can be set in on_tick or on_wait_for_result to indicate if a goal should be
   // sent.
+  /// @brief Whether a new goal should be sent on the next tick.
   bool should_send_goal_;
 };
 
+/**
+ * @brief Reads a parameter from the BT node input port or the blackboard.
+ *
+ * @tparam T Type of the parameter.
+ * @param bt_node BT node owning the input port.
+ * @param blackboard Blackboard used as fallback.
+ * @param param_name Name of the parameter.
+ * @param value Output value.
+ * @return True if the parameter was found in either source.
+ */
 template <typename T>
 inline bool getInputPortOrBlackboard(const BT::TreeNode &bt_node,
                                      const BT::Blackboard &blackboard,

@@ -125,9 +125,13 @@ public:
   }
 
 private:
+  /// @brief Private default constructor used by the factory methods.
   Result() = default;
 
+  /// @brief Stored success value, if any.
   std::optional<T> value_;
+
+  /// @brief Stored error message, if any.
   std::optional<std::string> error_;
 };
 

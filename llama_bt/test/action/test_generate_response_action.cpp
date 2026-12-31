@@ -39,12 +39,23 @@
 #include "llama_bt/action/generate_response_action.hpp"
 #include "utils/test_action_server.hpp"
 
+/**
+ * @brief Test action server for response generation action tests.
+ */
 class GenerateResponseActionServer
     : public TestActionServer<llama_msgs::action::GenerateResponse> {
 public:
+  /**
+   * @brief Constructs the test response action server.
+   */
   GenerateResponseActionServer() : TestActionServer("generate_response") {}
 
 protected:
+  /**
+   * @brief Completes a goal with a canned response.
+   *
+   * @param goal_handle Goal handle being executed.
+   */
   void
   execute(const typename std::shared_ptr<
           rclcpp_action::ServerGoalHandle<llama_msgs::action::GenerateResponse>>
@@ -61,8 +72,14 @@ protected:
   }
 };
 
+/**
+ * @brief Test fixture: Generate response action test fixture.
+ */
 class GenerateResponseActionTestFixture : public ::testing::Test {
 public:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     rclcpp::init(0, nullptr);
 
@@ -97,6 +114,9 @@ public:
     server_thread_ = std::thread([this]() { rclcpp::spin(server_); });
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     tree_.reset();
     executor_.reset();
@@ -120,6 +140,9 @@ protected:
   std::thread server_thread_;
 };
 
+/**
+ * @brief Test ports.
+ */
 TEST_F(GenerateResponseActionTestFixture, test_ports) {
 
   std::string xml_txt;
@@ -209,6 +232,9 @@ TEST_F(GenerateResponseActionTestFixture, test_ports) {
   EXPECT_TRUE(tree_->rootNode()->getInput<bool>("reset").value());
 }
 
+/**
+ * @brief Test tick.
+ */
 TEST_F(GenerateResponseActionTestFixture, test_tick) {
 
   std::string xml_txt;

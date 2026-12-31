@@ -57,6 +57,12 @@ namespace {
  */
 class ScopedDecodeAbort {
 public:
+  /**
+   * @brief Installs an abort callback on the context.
+   *
+   * @param ctx Llama context.
+   * @param callback Callback queried during decode.
+   */
   ScopedDecodeAbort(llama_context *ctx, std::function<bool()> callback)
       : ctx_(ctx), callback_(std::move(callback)) {
     if (callback_) {
@@ -68,17 +74,28 @@ public:
           &callback_);
     }
   }
+
+  /**
+   * @brief Synchronizes the context and removes the abort callback.
+   */
   ~ScopedDecodeAbort() {
     if (callback_) {
       llama_synchronize(ctx_);
       llama_set_abort_callback(ctx_, nullptr, nullptr);
     }
   }
+
+  /// @brief Copy construction is disabled.
   ScopedDecodeAbort(const ScopedDecodeAbort &) = delete;
+
+  /// @brief Copy assignment is disabled.
   ScopedDecodeAbort &operator=(const ScopedDecodeAbort &) = delete;
 
 private:
+  /// @brief Llama context owning the callback slot.
   llama_context *ctx_;
+
+  /// @brief Callback installed during the decode call.
   std::function<bool()> callback_;
 };
 

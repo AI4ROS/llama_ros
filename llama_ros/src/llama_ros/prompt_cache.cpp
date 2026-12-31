@@ -37,18 +37,46 @@ namespace {
 constexpr uint32_t DISK_CACHE_MAGIC = 0x43415250; // "PRAC"
 constexpr uint32_t DISK_CACHE_VERSION = 1;
 
+/**
+ * @brief On-disk header of one persisted prompt cache entry.
+ */
 struct DiskCacheHeader {
+  /// @brief File magic identifier.
   uint32_t magic = DISK_CACHE_MAGIC;
+
+  /// @brief File format version.
   uint32_t version = DISK_CACHE_VERSION;
+
+  /// @brief Number of stored tokens.
   uint64_t n_tokens = 0;
+
+  /// @brief Token count recorded in the checkpoint state.
   int64_t state_n_tokens = 0;
+
+  /// @brief Minimum checkpoint position.
   int32_t pos_min = 0;
+
+  /// @brief Maximum checkpoint position.
   int32_t pos_max = 0;
+
+  /// @brief Size of the target state data in bytes.
   uint64_t size_tgt = 0;
+
+  /// @brief Size of the draft state data in bytes.
   uint64_t size_dft = 0;
+
+  /// @brief Size of the speculative state data in bytes.
   uint64_t size_spec = 0;
 };
 
+/**
+ * @brief Computes the FNV-1a hash of a byte range.
+ *
+ * @param data Input bytes.
+ * @param size Number of bytes.
+ * @param hash Optional initial hash value.
+ * @return Resulting hash value.
+ */
 uint64_t fnv1a(const void *data, size_t size,
                uint64_t hash = 1469598103934665603ULL) {
   const auto *bytes = static_cast<const uint8_t *>(data);
@@ -59,6 +87,12 @@ uint64_t fnv1a(const void *data, size_t size,
   return hash;
 }
 
+/**
+ * @brief Formats a 64-bit hash as 16 lowercase hexadecimal characters.
+ *
+ * @param value Hash value.
+ * @return Hexadecimal string representation.
+ */
 std::string hex64(uint64_t value) {
   static const char hex[] = "0123456789abcdef";
   std::string out(16, '0');
@@ -69,10 +103,23 @@ std::string hex64(uint64_t value) {
   return out;
 }
 
+/**
+ * @brief Hashes a string to a 16-character hexadecimal identifier.
+ *
+ * @param value Input string.
+ * @return Hexadecimal hash.
+ */
 std::string hash_string(const std::string &value) {
   return hex64(fnv1a(value.data(), value.size()));
 }
 
+/**
+ * @brief Hashes a compatibility id and token sequence.
+ *
+ * @param compat Compatibility identifier.
+ * @param tokens Token sequence.
+ * @return Hexadecimal hash used for the cache file name.
+ */
 std::string hash_tokens(const std::string &compat,
                         const std::vector<llama_token> &tokens) {
   uint64_t hash = fnv1a(compat.data(), compat.size());
@@ -80,6 +127,14 @@ std::string hash_tokens(const std::string &compat,
   return hex64(hash);
 }
 
+/**
+ * @brief Reads a persisted prompt cache entry from disk.
+ *
+ * @param path Cache file path.
+ * @param entry Output entry populated on success.
+ * @param read_state Whether to also read the stored state data.
+ * @return True when the file could be read and validated.
+ */
 bool read_disk_entry(const std::filesystem::path &path, PromptCacheEntry *entry,
                      bool read_state) {
   std::error_code ec;

@@ -40,6 +40,9 @@
  */
 class LlamaDecisionTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -75,6 +78,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llama) {
       llama->cancel();
@@ -97,11 +103,17 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Detects decision model.
+ */
 TEST_F(LlamaDecisionTest, DetectsDecisionModel) {
   EXPECT_TRUE(llama->is_decision());
   EXPECT_TRUE(llama->is_embedding());
 }
 
+/**
+ * @brief Answers choice question.
+ */
 TEST_F(LlamaDecisionTest, AnswersChoiceQuestion) {
   llama_ros::DecisionQuestion question;
   question.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -136,6 +148,9 @@ TEST_F(LlamaDecisionTest, AnswersChoiceQuestion) {
   EXPECT_LE(answer.confidence, 1.0f);
 }
 
+/**
+ * @brief Answers score question.
+ */
 TEST_F(LlamaDecisionTest, AnswersScoreQuestion) {
   llama_ros::DecisionQuestion question;
   question.type = llama_ros::DECISION_QUESTION_SCORE;
@@ -164,6 +179,9 @@ TEST_F(LlamaDecisionTest, AnswersScoreQuestion) {
   EXPECT_LE(answer.confidence, 1.0f);
 }
 
+/**
+ * @brief Answers noul question.
+ */
 TEST_F(LlamaDecisionTest, AnswersNoulQuestion) {
   llama_ros::DecisionQuestion question;
   question.type = llama_ros::DECISION_QUESTION_NOUL;
@@ -191,6 +209,9 @@ TEST_F(LlamaDecisionTest, AnswersNoulQuestion) {
   EXPECT_LE(answer.noul, 1.0f);
 }
 
+/**
+ * @brief Rejects invalid questions.
+ */
 TEST_F(LlamaDecisionTest, RejectsInvalidQuestions) {
   llama_ros::DecisionQuestion choice;
   choice.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -210,6 +231,9 @@ TEST_F(LlamaDecisionTest, RejectsInvalidQuestions) {
   EXPECT_TRUE(score_results[0].is_error());
 }
 
+/**
+ * @brief Rejects images for non image model.
+ */
 TEST_F(LlamaDecisionTest, RejectsImagesForNonImageModel) {
   llama_ros::DecisionQuestion question;
   question.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -221,6 +245,9 @@ TEST_F(LlamaDecisionTest, RejectsImagesForNonImageModel) {
   EXPECT_TRUE(results[0].is_error());
 }
 
+/**
+ * @brief Answers multiple questions.
+ */
 TEST_F(LlamaDecisionTest, AnswersMultipleQuestions) {
   llama_ros::DecisionQuestion choice;
   choice.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -240,6 +267,9 @@ TEST_F(LlamaDecisionTest, AnswersMultipleQuestions) {
   EXPECT_EQ(results[1].value().type, llama_ros::DECISION_QUESTION_NOUL);
 }
 
+/**
+ * @brief Metadata handles array values.
+ */
 TEST_F(LlamaDecisionTest, MetadataHandlesArrayValues) {
   // modern-bert stores feed_forward_length as a per-layer array; the old
   // std::stoi-based parsing threw on it
@@ -261,6 +291,9 @@ TEST_F(LlamaDecisionTest, MetadataHandlesArrayValues) {
  */
 class LlamaOpenJevTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -297,6 +330,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llama) {
       llama->cancel();
@@ -319,11 +355,17 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Is not embedding mode.
+ */
 TEST_F(LlamaOpenJevTest, IsNotEmbeddingMode) {
   EXPECT_TRUE(llama->is_decision());
   EXPECT_FALSE(llama->is_embedding());
 }
 
+/**
+ * @brief Answers choice question.
+ */
 TEST_F(LlamaOpenJevTest, AnswersChoiceQuestion) {
   llama_ros::DecisionQuestion question;
   question.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -353,6 +395,9 @@ TEST_F(LlamaOpenJevTest, AnswersChoiceQuestion) {
   EXPECT_EQ(answer.choice, answer.keys[best_index]);
 }
 
+/**
+ * @brief Reports decision metadata.
+ */
 TEST_F(LlamaOpenJevTest, ReportsDecisionMetadata) {
   llama_ros::Metadata metadata = llama->get_metadata();
 
@@ -393,6 +438,9 @@ TEST_F(LlamaOpenJevTest, ReportsDecisionMetadata) {
  */
 class LlamaEnvDecisionTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     const char *env_var = std::getenv("LLAMA_ROS_TEST_MODEL");
     if (env_var == nullptr || env_var[0] == '\0') {
@@ -424,6 +472,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llama) {
       llama->cancel();
@@ -446,6 +497,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Answers all question types.
+ */
 TEST_F(LlamaEnvDecisionTest, AnswersAllQuestionTypes) {
   llama_ros::DecisionQuestion choice;
   choice.type = llama_ros::DECISION_QUESTION_CHOICE;
@@ -469,6 +523,9 @@ TEST_F(LlamaEnvDecisionTest, AnswersAllQuestionTypes) {
   EXPECT_TRUE(results[2].is_ok()) << results[2].error();
 }
 
+/**
+ * @brief Clef joint fill assigns spans.
+ */
 TEST_F(LlamaDecisionTest, ClefJointFillAssignsSpans) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF;
@@ -519,6 +576,9 @@ TEST_F(LlamaDecisionTest, ClefJointFillAssignsSpans) {
   EXPECT_EQ(mixed_meta.n_scores, 2);
 }
 
+/**
+ * @brief Clef joint rejects too many spans.
+ */
 TEST_F(LlamaDecisionTest, ClefJointRejectsTooManySpans) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF;

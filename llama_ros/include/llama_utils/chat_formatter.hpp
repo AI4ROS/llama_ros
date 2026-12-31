@@ -85,10 +85,14 @@ public:
                  const common_chat_parser_params &chat_syntax);
 
 private:
+  /// @brief Unique pointer type for chat templates with custom deleter.
   using chat_templates_ptr =
       std::unique_ptr<common_chat_templates, common_chat_templates_deleter>;
 
+  /// @brief Owned chat templates.
   chat_templates_ptr chat_templates_;
+
+  /// @brief Custom chat template override.
   std::string custom_template_;
 };
 

@@ -31,6 +31,12 @@ namespace llama_ros {
 
 namespace {
 
+/**
+ * @brief Removes leading and trailing whitespace from a string.
+ *
+ * @param value Input string.
+ * @return Trimmed string.
+ */
 std::string trim(const std::string &value) {
   const char *spaces = " \t\n\r";
   const size_t begin = value.find_first_not_of(spaces);
@@ -43,11 +49,18 @@ std::string trim(const std::string &value) {
   return value.substr(begin, end - begin + 1);
 }
 
-// Locale-independent float parsing. std::strtof/std::stof honour the global
-// LC_NUMERIC setting (e.g. a comma decimal separator), and floating-point
-// std::from_chars is unavailable in some libc++ builds (conda-forge/robostack).
-// Extracting from a stream imbued with the classic "C" locale avoids both
-// issues and only succeeds when the whole string is a valid number.
+/**
+ * @brief Parses a float using the classic C locale.
+ *
+ * Locale-independent parsing avoids honoring the global LC_NUMERIC setting
+ * (e.g. a comma decimal separator). Extracting from a stream imbued with the
+ * classic "C" locale also works on libc++ builds without floating-point
+ * std::from_chars (conda-forge/robostack).
+ *
+ * @param text Input string to parse.
+ * @param out Parsed value on success.
+ * @return True when the whole string is a valid number.
+ */
 bool parse_float_classic(const std::string &text, float &out) {
   std::istringstream stream(text);
   stream.imbue(std::locale::classic());

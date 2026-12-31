@@ -43,6 +43,9 @@ protected:
   int parallel = 1;
   int cache_ram_mib = 0;
 
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     auto model = huggingface_hub::hf_hub_download_with_shards(
         "bartowski/SmolLM2-135M-Instruct-GGUF",
@@ -81,6 +84,9 @@ protected:
     worker = std::thread([this] { engine->run_loop(); });
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (engine) {
       engine->cancel();
@@ -90,6 +96,11 @@ protected:
     }
   }
 
+  /**
+   * @brief Reserves an available server slot for the test.
+   *
+   * @return Reserved slot.
+   */
   llama_ros::ServerSlot *reserve() {
     auto *slot = engine->wait_for_available_slot();
     slot->goal_id = goal;
@@ -97,6 +108,11 @@ protected:
     return slot;
   }
 
+  /**
+   * @brief Builds a prompt long enough to require multiple microbatches.
+   *
+   * @return Repeated prompt text.
+   */
   std::string long_prompt() {
     std::string prompt;
     for (int i = 0; i < 60; ++i) {
@@ -208,12 +224,18 @@ TEST_F(PrecomputeCancelTest, CancelBeforeRegistrationAndDuringGeneration) {
 /** @brief Shared decode batches must not be aborted for one canceled goal. */
 class MultiSlotCancelTest : public PrecomputeCancelTest {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     parallel = 2;
     PrecomputeCancelTest::SetUp();
   }
 };
 
+/**
+ * @brief Cancel one goal keeps other slot usable.
+ */
 TEST_F(MultiSlotCancelTest, CancelOneGoalKeepsOtherSlotUsable) {
   auto *first = reserve();
   const uint64_t first_goal = goal;
@@ -292,12 +314,18 @@ TEST_F(PrecomputeCancelTest, ReusedChangedTailMatchesColdGeneration) {
 /** @brief Explicit context resets must also discard host-RAM snapshots. */
 class ResetCacheTest : public PrecomputeCancelTest {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     cache_ram_mib = 64;
     PrecomputeCancelTest::SetUp();
   }
 };
 
+/**
+ * @brief Explicit reset discards all cached state.
+ */
 TEST_F(ResetCacheTest, ExplicitResetDiscardsAllCachedState) {
   const std::string prompt = "The capital of France is Paris. The sky is blue.";
   reserve();
@@ -322,12 +350,18 @@ TEST_F(ResetCacheTest, ExplicitResetDiscardsAllCachedState) {
 /** @brief Invalidated token metadata cannot be reused as materialized KV. */
 class InvalidatedCacheTest : public PrecomputeCancelTest {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     cache_reuse = 4;
     PrecomputeCancelTest::SetUp();
   }
 };
 
+/**
+ * @brief Chunk reuse does not resurrect invalid KV.
+ */
 TEST_F(InvalidatedCacheTest, ChunkReuseDoesNotResurrectInvalidKV) {
   const std::string prompt = "The capital of France is Paris. The sky is blue.";
   reserve();

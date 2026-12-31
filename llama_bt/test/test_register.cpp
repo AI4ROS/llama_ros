@@ -32,6 +32,9 @@
 #include "rclcpp/rclcpp.hpp"
 #include <gtest/gtest.h>
 
+/**
+ * @brief Register nodes.
+ */
 TEST(LlamaBT, register_nodes) {
   BT::BehaviorTreeFactory factory;
   BT::SharedLibrary loader;
@@ -43,6 +46,13 @@ TEST(LlamaBT, register_nodes) {
       loader.getOSName("llama_generate_chat_completions_action_bt_node"));
 }
 
+/**
+ * @brief Runs the llama_bt registration tests.
+ *
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return Process exit code.
+ */
 int main(int argc, char **argv) {
   ::testing::InitGoogleTest(&argc, argv);
 

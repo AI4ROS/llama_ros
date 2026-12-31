@@ -39,6 +39,7 @@
 
 #include "llama_ros/types.hpp"
 
+/// @brief JSON type used by server slot payloads.
 using json = nlohmann::ordered_json;
 
 namespace llama_ros {

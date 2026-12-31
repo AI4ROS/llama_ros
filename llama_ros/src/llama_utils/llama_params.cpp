@@ -37,6 +37,13 @@
 
 using namespace llama_utils;
 
+/**
+ * @brief Replaces all occurrences of a substring in a string.
+ *
+ * @param input String modified in place.
+ * @param old_str Substring to replace.
+ * @param new_str Replacement substring.
+ */
 void replace_all(std::string &input, const std::string &old_str,
                  const std::string &new_str) {
   size_t start_pos = 0;
@@ -54,6 +61,12 @@ const std::vector<ggml_type> kv_cache_types = {
 
 static constexpr int32_t DEFAULT_SPEC_DRAFT_N_MAX = 16;
 
+/**
+ * @brief Parses a KV cache data type name.
+ *
+ * @param s Type name.
+ * @return Matching ggml type.
+ */
 static ggml_type kv_cache_type_from_str(const std::string &s) {
   for (const auto &type : kv_cache_types) {
     if (ggml_type_name(type) == s) {
@@ -63,6 +76,12 @@ static ggml_type kv_cache_type_from_str(const std::string &s) {
   throw std::runtime_error("Unsupported cache type: " + s);
 }
 
+/**
+ * @brief Parses an activation data type name.
+ *
+ * @param s Type name (`f32` or `bf16`).
+ * @return Matching ggml type.
+ */
 static ggml_type activation_type_from_str(const std::string &s) {
   if (s == "f32") {
     return GGML_TYPE_F32;
@@ -73,6 +92,13 @@ static ggml_type activation_type_from_str(const std::string &s) {
   throw std::runtime_error("Unsupported activation type: " + s);
 }
 
+/**
+ * @brief Downloads a model file from HuggingFace.
+ *
+ * @param repo_id HuggingFace repository ID.
+ * @param filename File name within the repository.
+ * @return Local file path, or an empty string on failure.
+ */
 std::string download_model(const std::string &repo_id,
                            const std::string &filename) {
 

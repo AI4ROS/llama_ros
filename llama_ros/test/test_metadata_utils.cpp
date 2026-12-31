@@ -26,6 +26,9 @@
 
 #include "llama_ros/metadata_utils.hpp"
 
+/**
+ * @brief Parses string array.
+ */
 TEST(MetadataUtilsTest, ParsesStringArray) {
   const auto values = llama_ros::parse_metadata_array(
       R"(["gemma3", "gemma", "google", "text-generation"])");
@@ -33,17 +36,26 @@ TEST(MetadataUtilsTest, ParsesStringArray) {
                                               "text-generation"}));
 }
 
+/**
+ * @brief Parses numeric array.
+ */
 TEST(MetadataUtilsTest, ParsesNumericArray) {
   const auto values = llama_ros::parse_metadata_array("[1, 2, 3]");
   EXPECT_EQ(values, (std::vector<std::string>{"1", "2", "3"}));
 }
 
+/**
+ * @brief Parses escapes and commas.
+ */
 TEST(MetadataUtilsTest, ParsesEscapesAndCommas) {
   const auto values =
       llama_ros::parse_metadata_array(R"(["a\"b", "c\\d", "e,f"])");
   EXPECT_EQ(values, (std::vector<std::string>{"a\"b", "c\\d", "e,f"}));
 }
 
+/**
+ * @brief Parses quoted empty and whitespace elements.
+ */
 TEST(MetadataUtilsTest, ParsesQuotedEmptyAndWhitespaceElements) {
   EXPECT_EQ(llama_ros::parse_metadata_array(R"([""])"),
             (std::vector<std::string>{""}));
@@ -53,11 +65,17 @@ TEST(MetadataUtilsTest, ParsesQuotedEmptyAndWhitespaceElements) {
             (std::vector<std::string>{"a", "b"}));
 }
 
+/**
+ * @brief Parses brackets inside quotes.
+ */
 TEST(MetadataUtilsTest, ParsesBracketsInsideQuotes) {
   EXPECT_EQ(llama_ros::parse_metadata_array(R"(["a]b", "c[d"])"),
             (std::vector<std::string>{"a]b", "c[d"}));
 }
 
+/**
+ * @brief Parses empty and malformed arrays.
+ */
 TEST(MetadataUtilsTest, ParsesEmptyAndMalformedArrays) {
   EXPECT_TRUE(llama_ros::parse_metadata_array("[]").empty());
   EXPECT_TRUE(llama_ros::parse_metadata_array("[ ]").empty());
@@ -65,6 +83,9 @@ TEST(MetadataUtilsTest, ParsesEmptyAndMalformedArrays) {
   EXPECT_TRUE(llama_ros::parse_metadata_array("").empty());
 }
 
+/**
+ * @brief Rejects malformed arrays.
+ */
 TEST(MetadataUtilsTest, RejectsMalformedArrays) {
   EXPECT_TRUE(llama_ros::parse_metadata_array(R"(["a, b])").empty());
   EXPECT_TRUE(llama_ros::parse_metadata_array(R"(["a])").empty());
@@ -73,6 +94,9 @@ TEST(MetadataUtilsTest, RejectsMalformedArrays) {
   EXPECT_TRUE(llama_ros::parse_metadata_array("[a\\]").empty());
 }
 
+/**
+ * @brief Parses integers safely.
+ */
 TEST(MetadataUtilsTest, ParsesIntegersSafely) {
   EXPECT_EQ(llama_ros::parse_metadata_int("20"), 20);
   EXPECT_EQ(llama_ros::parse_metadata_int("-3"), -3);
@@ -81,11 +105,17 @@ TEST(MetadataUtilsTest, ParsesIntegersSafely) {
   EXPECT_EQ(llama_ros::parse_metadata_int("abc", 7), 7);
 }
 
+/**
+ * @brief Rejects out of range integers.
+ */
 TEST(MetadataUtilsTest, RejectsOutOfRangeIntegers) {
   EXPECT_EQ(llama_ros::parse_metadata_int("2147483648"), 0);
   EXPECT_EQ(llama_ros::parse_metadata_int("-2147483649", 7), 7);
 }
 
+/**
+ * @brief Parses floats safely.
+ */
 TEST(MetadataUtilsTest, ParsesFloatsSafely) {
   EXPECT_FLOAT_EQ(llama_ros::parse_metadata_float("0.95"), 0.95f);
   EXPECT_FLOAT_EQ(llama_ros::parse_metadata_float("1e-5"), 1e-5f);
@@ -93,6 +123,9 @@ TEST(MetadataUtilsTest, ParsesFloatsSafely) {
   EXPECT_FLOAT_EQ(llama_ros::parse_metadata_float("", 1.0f), 1.0f);
 }
 
+/**
+ * @brief Splits semicolon list.
+ */
 TEST(MetadataUtilsTest, SplitsSemicolonList) {
   EXPECT_EQ(llama_ros::split_semicolon("top_k;top_p;temp"),
             (std::vector<std::string>{"top_k", "top_p", "temp"}));

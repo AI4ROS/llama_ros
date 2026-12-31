@@ -109,7 +109,13 @@ void Llava::reset() { Llama::reset(); }
 *        LOAD MTMDS         *
 *****************************
 */
-// Computes FNV-1a hash of the data
+/**
+ * @brief Computes an FNV-1a hash of a byte buffer.
+ *
+ * @param data Input bytes.
+ * @param len Number of bytes.
+ * @return Decimal hash string.
+ */
 static std::string fnv_hash(const uint8_t *data, size_t len) {
   const uint64_t fnv_prime = 0x100000001b3ULL;
   uint64_t hash = 0xcbf29ce484222325ULL;
@@ -176,6 +182,13 @@ void Llava::clear_mtmds() {
   this->videos.clear();
 }
 
+/**
+ * @brief Finds the media chunk mapped to a prompt position.
+ *
+ * @param pos Prompt position.
+ * @param slot Slot containing the media map.
+ * @return Media input chunk.
+ */
 const mtmd::input_chunk_ptr &find_chunk(llama_pos pos,
                                         llama_ros::ServerSlot *slot) {
   auto it = slot->map_pos_to_media.find(pos);
@@ -186,6 +199,17 @@ const mtmd::input_chunk_ptr &find_chunk(llama_pos pos,
   }
 }
 
+/**
+ * @brief Evaluates one multimodal chunk on a slot's llama context.
+ *
+ * @param ctx Target llama context.
+ * @param mctx Multimodal context.
+ * @param n_past Current prompt position.
+ * @param seq_id Target sequence ID.
+ * @param n_pos_out New prompt position.
+ * @param slot Slot owning the chunk.
+ * @return Zero on success, non-zero on failure.
+ */
 int32_t process_chunk(llama_context *ctx, mtmd_context *mctx, llama_pos n_past,
                       int32_t seq_id, llama_pos &n_pos_out,
                       llama_ros::ServerSlot *slot) {

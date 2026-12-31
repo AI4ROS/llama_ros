@@ -44,6 +44,12 @@ const std::string CLEF_SEP = "<<clef:sep>>";
 const std::string CLEF_MARK_QUESTION = "<<clef:question>>";
 const std::string CLEF_MARK_OPTION = "<<clef:option>>";
 
+/**
+ * @brief Returns the name of a decision question type.
+ *
+ * @param type Question type.
+ * @return Type name string.
+ */
 const char *decision_question_type_name(DecisionQuestionType type) {
   switch (type) {
   case DECISION_QUESTION_CHOICE:
@@ -56,6 +62,13 @@ const char *decision_question_type_name(DecisionQuestionType type) {
   return "";
 }
 
+/**
+ * @brief Reads a string metadata value from a model.
+ *
+ * @param model Loaded llama model.
+ * @param key Metadata key.
+ * @return Metadata value, or an empty string when missing.
+ */
 std::string decision_meta_str(const llama_model *model,
                               const std::string &key) {
   char buf[256];
@@ -64,7 +77,14 @@ std::string decision_meta_str(const llama_model *model,
   return n < 0 ? "" : std::string(buf);
 }
 
-// replace text in all strings of a JSON value
+/**
+ * @brief Replaces text in every string of a JSON value.
+ *
+ * @param val Input JSON value.
+ * @param search Text to replace.
+ * @param replace Replacement text.
+ * @return Updated JSON value.
+ */
 common_json decision_replace_text(const common_json &val,
                                   const std::string &search,
                                   const std::string &replace) {
@@ -89,7 +109,12 @@ common_json decision_replace_text(const common_json &val,
   return val;
 }
 
-// sort the keys of all objects of a JSON value
+/**
+ * @brief Sorts the keys of every object in a JSON value.
+ *
+ * @param val Input JSON value.
+ * @return JSON value with sorted object keys.
+ */
 common_json decision_sort_keys(const common_json &val) {
   if (val.is_array()) {
     common_json out = common_json::array();
@@ -117,7 +142,15 @@ common_json decision_sort_keys(const common_json &val) {
   return val;
 }
 
-// kev flattens a JSON value into text, the keys of an object are kept as labels
+/**
+ * @brief Flattens a JSON value into Kev's text representation.
+ *
+ * Object keys are kept as labels.
+ *
+ * @param val Input JSON value.
+ * @param indent Current indentation level.
+ * @return Rendered text.
+ */
 std::string decision_kev_render(const common_json &val, int indent = 0) {
   const std::string pad(2 * indent, ' ');
   if (val.is_null()) {
@@ -153,7 +186,14 @@ std::string decision_kev_render(const common_json &val, int indent = 0) {
   return val.dump();
 }
 
-// kev text input: special tokens written in the text must not be parsed as such
+/**
+ * @brief Renders Kev text input without accidental special tokens.
+ *
+ * Special tokens written in the text must not be parsed as such.
+ *
+ * @param val Input JSON value.
+ * @return Escaped text representation.
+ */
 std::string decision_kev_text(const common_json &val) {
   static const std::regex re_special("<\\|([A-Za-z0-9_]+)\\|>");
   return std::regex_replace(decision_kev_render(val), re_special,

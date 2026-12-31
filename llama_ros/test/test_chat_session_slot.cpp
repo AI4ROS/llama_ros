@@ -30,6 +30,9 @@
 
 namespace {
 
+/**
+ * @brief Detects empty thinking block.
+ */
 TEST(ChatUtils, DetectsEmptyThinkingBlock) {
   EXPECT_TRUE(llama_utils::has_empty_thinking_block(
       "assistant\n<think>\n\n</think>\n\n"));
@@ -41,6 +44,9 @@ TEST(ChatUtils, DetectsEmptyThinkingBlock) {
       "assistant\n<think>reasoning</think>\n<think>\n</think>"));
 }
 
+/**
+ * @brief Prepared session consumes prefilled thinking block.
+ */
 TEST(ChatUtils, PreparedSessionConsumesPrefilledThinkingBlock) {
   const std::string template_source = R"jinja(
 {%- for message in messages -%}
@@ -83,6 +89,10 @@ TEST(ChatUtils, PreparedSessionConsumesPrefilledThinkingBlock) {
 
 // A slot with a default (template-less) session parses generated text as raw
 // content; this is the path used by plain text completions.
+
+/**
+ * @brief Default session is content only.
+ */
 TEST(ChatSessionSlot, DefaultSessionIsContentOnly) {
   llama_ros::ServerSlot slot;
   slot.generated_text = "hello world";
@@ -95,6 +105,10 @@ TEST(ChatSessionSlot, DefaultSessionIsContentOnly) {
 
 // Streaming feeds deltas into the session; the final call finishes it once and
 // repeated final calls must be safe no-ops.
+
+/**
+ * @brief Finish runs once.
+ */
 TEST(ChatSessionSlot, FinishRunsOnce) {
   llama_ros::ServerSlot slot;
   std::vector<common_chat_msg_diff> diffs;
@@ -111,6 +125,10 @@ TEST(ChatSessionSlot, FinishRunsOnce) {
 }
 
 // reset() restores a fresh session and re-enables feeding.
+
+/**
+ * @brief Reset restores default session.
+ */
 TEST(ChatSessionSlot, ResetRestoresDefaultSession) {
   llama_ros::ServerSlot slot;
   std::vector<common_chat_msg_diff> diffs;

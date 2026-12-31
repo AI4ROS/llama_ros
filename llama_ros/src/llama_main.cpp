@@ -26,6 +26,13 @@
 
 using namespace llama_ros;
 
+/**
+ * @brief Runs the llama_ros node.
+ *
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return Process exit code.
+ */
 int main(int argc, char *argv[]) {
 
   rclcpp::init(argc, argv);

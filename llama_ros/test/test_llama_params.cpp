@@ -37,6 +37,9 @@
  */
 class LlamaParamsTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     rclcpp::init(0, nullptr);
 
@@ -48,6 +51,9 @@ protected:
     llama_utils::declare_llama_params(node);
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     node.reset();
     rclcpp::shutdown();

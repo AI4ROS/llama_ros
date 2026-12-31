@@ -65,6 +65,7 @@ public:
       std::vector<std::string> stop, bool reset);
 
 private:
+  /// @brief Llava instance that owns this handler.
   Llava *llava_;
 };
 
@@ -97,6 +98,7 @@ public:
           callback);
 
 private:
+  /// @brief Llava instance that owns this handler.
   Llava *llava_;
 };
 
@@ -124,6 +126,7 @@ public:
   void handle(const std::string &input_prompt, llama_ros::ServerSlot *slot);
 
 private:
+  /// @brief Llava instance that owns this handler.
   Llava *llava_;
 };
 

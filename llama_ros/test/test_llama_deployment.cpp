@@ -349,6 +349,9 @@ TEST_F(LlamaDeploymentTest, ProperCleanupOnDestruction) {
   EXPECT_EQ(llama, nullptr);
 }
 
+/**
+ * @brief Retrieves extended metadata.
+ */
 TEST_F(LlamaDeploymentTest, RetrievesExtendedMetadata) {
   auto result = huggingface_hub::hf_hub_download_with_shards(
       "bartowski/google_gemma-3-270m-it-GGUF",

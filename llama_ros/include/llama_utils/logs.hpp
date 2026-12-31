@@ -40,11 +40,37 @@ namespace llama_utils {
 typedef void (*LogFunction)(const char *file, const char *function, int line,
                             const char *text, ...);
 
-// Declare function pointers for logging at different severity levels
-extern LogFunction log_error; ///< Pointer to the error logging function
-extern LogFunction log_warn;  ///< Pointer to the warning logging function
-extern LogFunction log_info;  ///< Pointer to the info logging function
-extern LogFunction log_debug; ///< Pointer to the debug logging function
+/**
+ * @brief Pointer to the error logging function.
+ *
+ * Defaults to a function that logs an error message to stderr with the
+ * format `[ERROR] [file:function:line] message`.
+ */
+extern LogFunction log_error;
+
+/**
+ * @brief Pointer to the warning logging function.
+ *
+ * Defaults to a function that logs a warning message to stderr with the
+ * format `[WARN] [file:function:line] message`.
+ */
+extern LogFunction log_warn;
+
+/**
+ * @brief Pointer to the info logging function.
+ *
+ * Defaults to a function that logs an informational message to stderr with the
+ * format `[INFO] [file:function:line] message`.
+ */
+extern LogFunction log_info;
+
+/**
+ * @brief Pointer to the debug logging function.
+ *
+ * Defaults to a function that logs a debug message to stderr with the
+ * format `[DEBUG] [file:function:line] message`.
+ */
+extern LogFunction log_debug;
 
 /**
  * @brief Enum representing different log levels for controlling log verbosity.

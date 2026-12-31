@@ -30,6 +30,9 @@
 
 using llama_ros::ServerSlot;
 
+/**
+ * @brief Common prefix len basic.
+ */
 TEST(ServerSlotPrefixTest, CommonPrefixLenBasic) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2, 3, 4};
@@ -39,6 +42,9 @@ TEST(ServerSlotPrefixTest, CommonPrefixLenBasic) {
   EXPECT_EQ(slot.common_prefix_len({9, 2, 3}), 0u);
 }
 
+/**
+ * @brief Common prefix len stops at null token.
+ */
 TEST(ServerSlotPrefixTest, CommonPrefixLenStopsAtNullToken) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2, 3};
@@ -46,6 +52,9 @@ TEST(ServerSlotPrefixTest, CommonPrefixLenStopsAtNullToken) {
   EXPECT_EQ(slot.common_prefix_len({1, LLAMA_TOKEN_NULL, 3}), 1u);
 }
 
+/**
+ * @brief Find reusable prefix rejects media.
+ */
 TEST(ServerSlotPrefixTest, FindReusablePrefixRejectsMedia) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2, 3};
@@ -55,6 +64,9 @@ TEST(ServerSlotPrefixTest, FindReusablePrefixRejectsMedia) {
   EXPECT_EQ(slot.find_reusable_prefix({1, 2, 3}), 0u);
 }
 
+/**
+ * @brief Find reusable prefix rejects generated tail.
+ */
 TEST(ServerSlotPrefixTest, FindReusablePrefixRejectsGeneratedTail) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2, 3};
@@ -63,6 +75,9 @@ TEST(ServerSlotPrefixTest, FindReusablePrefixRejectsGeneratedTail) {
   EXPECT_EQ(slot.find_reusable_prefix({1, 2, 3, 4}), 0u);
 }
 
+/**
+ * @brief Find reusable prefix full coverage.
+ */
 TEST(ServerSlotPrefixTest, FindReusablePrefixFullCoverage) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2};
@@ -71,6 +86,9 @@ TEST(ServerSlotPrefixTest, FindReusablePrefixFullCoverage) {
   EXPECT_EQ(slot.find_reusable_prefix({1, 2, 3}), 2u);
 }
 
+/**
+ * @brief Finds newest usable checkpoint.
+ */
 TEST(ServerSlotCheckpointTest, FindsNewestUsableCheckpoint) {
   ServerSlot slot;
 
@@ -94,6 +112,9 @@ TEST(ServerSlotCheckpointTest, FindsNewestUsableCheckpoint) {
   EXPECT_EQ(slot.find_checkpoint(35)->n_tokens, 20);
 }
 
+/**
+ * @brief Evicts at cap.
+ */
 TEST(ServerSlotCheckpointTest, EvictsAtCap) {
   ServerSlot slot;
 
@@ -109,6 +130,9 @@ TEST(ServerSlotCheckpointTest, EvictsAtCap) {
   EXPECT_EQ(slot.checkpoints.front().n_tokens, 20);
 }
 
+/**
+ * @brief Invalidate keeps tokens but blocks reuse.
+ */
 TEST(ServerSlotCheckpointTest, InvalidateKeepsTokensButBlocksReuse) {
   ServerSlot slot;
   slot.kv_cached_tokens = {1, 2, 3};
@@ -122,6 +146,9 @@ TEST(ServerSlotCheckpointTest, InvalidateKeepsTokensButBlocksReuse) {
   EXPECT_EQ(slot.find_reusable_prefix({1, 2, 3, 4}), 0u);
 }
 
+/**
+ * @brief Reuses matching chunk with shift.
+ */
 TEST(ServerSlotChunkReuseTest, ReusesMatchingChunkWithShift) {
   auto result = huggingface_hub::hf_hub_download_with_shards(
       "bartowski/SmolLM2-135M-Instruct-GGUF",

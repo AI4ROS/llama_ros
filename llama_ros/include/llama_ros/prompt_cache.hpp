@@ -38,9 +38,13 @@ namespace llama_ros {
  * @brief One cached prompt state, keyed by its token sequence.
  */
 struct PromptCacheEntry {
+  /// @brief Token sequence associated with this state.
   std::vector<llama_token> tokens;
+
+  /// @brief Snapshot of the sequence state.
   common_prompt_checkpoint state;
 
+  /// @brief Size of the stored state in bytes.
   size_t size_bytes() const { return this->state.size(); }
 };
 
@@ -62,10 +66,16 @@ public:
                        std::string disk_path = "", int32_t disk_limit_mib = -1,
                        int32_t disk_min_tokens = 1024, std::string compat = "");
 
+  /// @brief Whether the RAM cache is enabled.
   bool enabled() const { return this->limit_bytes_ != 0; }
+
+  /// @brief Whether the disk cache tier is enabled.
   bool disk_enabled() const { return this->disk_enabled_; }
 
+  /// @brief Current RAM cache size in bytes.
   size_t size_bytes() const;
+
+  /// @brief Total number of tokens held in the RAM cache.
   size_t n_tokens() const;
 
   /**
@@ -91,6 +101,7 @@ public:
   const PromptCacheEntry *
   find_best_prefix(const std::vector<llama_token> &tokens) const;
 
+  /// @brief Remove a RAM cache entry.
   void erase(const PromptCacheEntry *entry);
 
   /// @brief Discard all cached RAM entries after an explicit reset.
@@ -116,14 +127,28 @@ public:
                     bool full_prefix_only) const;
 
 private:
-  std::list<PromptCacheEntry> entries_; // front = oldest
-  size_t limit_bytes_ = 0;              // 0 = disabled, SIZE_MAX = unlimited
-  size_t limit_tokens_ = 0;             // 0 = unlimited
+  /// @brief Cached entries, newest last.
+  std::list<PromptCacheEntry> entries_;
 
+  /// @brief RAM byte limit (0 = disabled, SIZE_MAX = unlimited).
+  size_t limit_bytes_ = 0;
+
+  /// @brief Token limit (0 = unlimited).
+  size_t limit_tokens_ = 0;
+
+  /// @brief Directory backing the optional disk tier.
   std::string disk_path_;
-  size_t disk_limit_bytes_ = 0; // 0 = no limit
+
+  /// @brief Disk byte limit (0 = no limit).
+  size_t disk_limit_bytes_ = 0;
+
+  /// @brief Minimum prompt tokens persisted to disk.
   int32_t disk_min_tokens_ = 0;
+
+  /// @brief Compatibility identifier for persisted entries.
   std::string disk_compat_;
+
+  /// @brief Whether the disk tier is enabled.
   bool disk_enabled_ = false;
 };
 

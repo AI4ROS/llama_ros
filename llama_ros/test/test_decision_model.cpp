@@ -31,6 +31,11 @@
 
 namespace {
 
+/**
+ * @brief Builds a minimal chat template for decision model tests.
+ *
+ * @return Test chat template.
+ */
 std::shared_ptr<const common_chat_template> test_template() {
   const std::string src =
       "{{ type }}|{{ instructions }}|{{ state }}|"
@@ -41,6 +46,11 @@ std::shared_ptr<const common_chat_template> test_template() {
   return std::make_shared<const common_chat_template>(src, "", "");
 }
 
+/**
+ * @brief Builds a sample choice question.
+ *
+ * @return Choice question.
+ */
 llama_ros::DecisionQuestion choice_question() {
   llama_ros::DecisionQuestion q;
   q.id = "0";
@@ -51,6 +61,11 @@ llama_ros::DecisionQuestion choice_question() {
   return q;
 }
 
+/**
+ * @brief Builds a label-based decision model configuration.
+ *
+ * @return Decision model configuration.
+ */
 llama_ros::DecisionModelConfig label_config() {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_OPENJEV;
@@ -61,6 +76,11 @@ llama_ros::DecisionModelConfig label_config() {
   return config;
 }
 
+/**
+ * @brief Builds a Laya decision model configuration.
+ *
+ * @return Decision model configuration.
+ */
 llama_ros::DecisionModelConfig laya_config() {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_LAYA;
@@ -72,6 +92,11 @@ llama_ros::DecisionModelConfig laya_config() {
   return config;
 }
 
+/**
+ * @brief Builds a Lev decision model configuration.
+ *
+ * @return Decision model configuration.
+ */
 llama_ros::DecisionModelConfig lev_config() {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_LEV;
@@ -83,6 +108,9 @@ llama_ros::DecisionModelConfig lev_config() {
 
 } // namespace
 
+/**
+ * @brief Noul options true first.
+ */
 TEST(DecisionModelTest, NoulOptionsTrueFirst) {
   llama_ros::DecisionModel model(label_config(), test_template());
   llama_ros::DecisionQuestion q;
@@ -97,6 +125,9 @@ TEST(DecisionModelTest, NoulOptionsTrueFirst) {
   EXPECT_EQ(options[1].key, "false");
 }
 
+/**
+ * @brief Choice options sorted for clef.
+ */
 TEST(DecisionModelTest, ChoiceOptionsSortedForClef) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF;
@@ -112,6 +143,9 @@ TEST(DecisionModelTest, ChoiceOptionsSortedForClef) {
   EXPECT_EQ(options[1].key, "red");
 }
 
+/**
+ * @brief Clef omni uses joint embedding readout.
+ */
 TEST(DecisionModelTest, ClefOmniUsesJointEmbeddingReadout) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF_OMNI;
@@ -126,6 +160,9 @@ TEST(DecisionModelTest, ClefOmniUsesJointEmbeddingReadout) {
   EXPECT_TRUE(model.supports_images());
 }
 
+/**
+ * @brief Render includes options and images.
+ */
 TEST(DecisionModelTest, RenderIncludesOptionsAndImages) {
   llama_ros::DecisionModel model(label_config(), test_template());
   auto q = choice_question();
@@ -139,6 +176,9 @@ TEST(DecisionModelTest, RenderIncludesOptionsAndImages) {
   EXPECT_NE(prompt.find("<__media__>;"), std::string::npos);
 }
 
+/**
+ * @brief Render nimble includes all questions.
+ */
 TEST(DecisionModelTest, RenderNimbleIncludesAllQuestions) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_NIMBLE;
@@ -158,6 +198,9 @@ TEST(DecisionModelTest, RenderNimbleIncludesAllQuestions) {
   EXPECT_NE(prompt.find("0;1;"), std::string::npos);
 }
 
+/**
+ * @brief Render lev sorts state keys.
+ */
 TEST(DecisionModelTest, RenderLevSortsStateKeys) {
   llama_ros::DecisionModelConfig config = lev_config();
   // this jinja runtime does not print objects from "{{ state }}", stringify it
@@ -176,6 +219,9 @@ TEST(DecisionModelTest, RenderLevSortsStateKeys) {
   EXPECT_LT(a, b);
 }
 
+/**
+ * @brief Render laya strips text marker.
+ */
 TEST(DecisionModelTest, RenderLayaStripsTextMarker) {
   llama_ros::DecisionModel model(laya_config(), test_template());
   auto q = choice_question();
@@ -187,6 +233,9 @@ TEST(DecisionModelTest, RenderLayaStripsTextMarker) {
   EXPECT_EQ(prompt.find("[MASK]"), std::string::npos);
 }
 
+/**
+ * @brief Render replaces media marker.
+ */
 TEST(DecisionModelTest, RenderReplacesMediaMarker) {
   llama_ros::DecisionModel model(label_config(), test_template());
   auto q = choice_question();
@@ -205,6 +254,9 @@ TEST(DecisionModelTest, RenderReplacesMediaMarker) {
   EXPECT_EQ(count, 1u);
 }
 
+/**
+ * @brief Kev escapes special tokens.
+ */
 TEST(DecisionModelTest, KevEscapesSpecialTokens) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_KEV;
@@ -228,6 +280,9 @@ TEST(DecisionModelTest, KevEscapesSpecialTokens) {
             std::string::npos);
 }
 
+/**
+ * @brief Kev renders nested state.
+ */
 TEST(DecisionModelTest, KevRendersNestedState) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_KEV;
@@ -251,6 +306,9 @@ TEST(DecisionModelTest, KevRendersNestedState) {
   EXPECT_NE(prompt.find("a:"), std::string::npos);
 }
 
+/**
+ * @brief Laya fill task records markers.
+ */
 TEST(DecisionModelTest, LayaFillTaskRecordsMarkers) {
   llama_ros::DecisionModel model(laya_config(), test_template());
 
@@ -270,6 +328,9 @@ TEST(DecisionModelTest, LayaFillTaskRecordsMarkers) {
   EXPECT_EQ(meta.column, (int32_t)q.type);
 }
 
+/**
+ * @brief Laya fill task truncates to max head tokens.
+ */
 TEST(DecisionModelTest, LayaFillTaskTruncatesToMaxHeadTokens) {
   llama_ros::DecisionModel model(laya_config(), test_template());
 
@@ -289,6 +350,9 @@ TEST(DecisionModelTest, LayaFillTaskTruncatesToMaxHeadTokens) {
   EXPECT_EQ(meta.column, (int32_t)llama_ros::DECISION_QUESTION_CHOICE);
 }
 
+/**
+ * @brief Laya fill task rejects bad layout.
+ */
 TEST(DecisionModelTest, LayaFillTaskRejectsBadLayout) {
   llama_ros::DecisionModel model(laya_config(), test_template());
   std::vector<llama_token> tokens = {1, 2, 3, 4, 2};
@@ -300,6 +364,9 @@ TEST(DecisionModelTest, LayaFillTaskRejectsBadLayout) {
                std::runtime_error);
 }
 
+/**
+ * @brief Laya fill task rejects missing separator.
+ */
 TEST(DecisionModelTest, LayaFillTaskRejectsMissingSeparator) {
   llama_ros::DecisionModel model(laya_config(), test_template());
   std::vector<llama_token> tokens = {1, 2, 3, 4};
@@ -311,6 +378,9 @@ TEST(DecisionModelTest, LayaFillTaskRejectsMissingSeparator) {
                std::runtime_error);
 }
 
+/**
+ * @brief Format choice picks best key.
+ */
 TEST(DecisionModelTest, FormatChoicePicksBestKey) {
   llama_ros::DecisionModel model(label_config(), test_template());
   auto q = choice_question();
@@ -325,6 +395,9 @@ TEST(DecisionModelTest, FormatChoicePicksBestKey) {
   EXPECT_LE(answer.confidence, 1.0f);
 }
 
+/**
+ * @brief Format score uses expected level.
+ */
 TEST(DecisionModelTest, FormatScoreUsesExpectedLevel) {
   llama_ros::DecisionModel model(label_config(), test_template());
   llama_ros::DecisionQuestion q;
@@ -340,6 +413,9 @@ TEST(DecisionModelTest, FormatScoreUsesExpectedLevel) {
   EXPECT_EQ(answer.keys[1], "1");
 }
 
+/**
+ * @brief Format lev noul uses ratings.
+ */
 TEST(DecisionModelTest, FormatLevNoulUsesRatings) {
   llama_ros::DecisionModel model(lev_config(), test_template());
   llama_ros::DecisionQuestion q;
@@ -357,6 +433,9 @@ TEST(DecisionModelTest, FormatLevNoulUsesRatings) {
   EXPECT_NEAR(answer.noul, 1.0f, 1e-3f);
 }
 
+/**
+ * @brief Format lev noul mid rating.
+ */
 TEST(DecisionModelTest, FormatLevNoulMidRating) {
   llama_ros::DecisionModel model(lev_config(), test_template());
   llama_ros::DecisionQuestion q;
@@ -371,6 +450,9 @@ TEST(DecisionModelTest, FormatLevNoulMidRating) {
   EXPECT_NEAR(answer.noul, 0.5f, 1e-3f);
 }
 
+/**
+ * @brief Format lev choice averages variants.
+ */
 TEST(DecisionModelTest, FormatLevChoiceAveragesVariants) {
   llama_ros::DecisionModel model(lev_config(), test_template());
   auto q = choice_question();
@@ -389,6 +471,9 @@ TEST(DecisionModelTest, FormatLevChoiceAveragesVariants) {
                std::runtime_error);
 }
 
+/**
+ * @brief Temperature bucket wins.
+ */
 TEST(DecisionModelTest, TemperatureBucketWins) {
   llama_ros::DecisionModelConfig config = label_config();
   config.temperatures = {{"choice.2", 3.0f}, {"choice", 1.0f}};
@@ -404,6 +489,9 @@ TEST(DecisionModelTest, TemperatureBucketWins) {
   EXPECT_LT(p0, 0.75f);
 }
 
+/**
+ * @brief Split joint prompt assigns span types.
+ */
 TEST(DecisionModelTest, SplitJointPromptAssignsSpanTypes) {
   llama_ros::DecisionQuestion q;
   q.id = "0";
@@ -424,6 +512,9 @@ TEST(DecisionModelTest, SplitJointPromptAssignsSpanTypes) {
   EXPECT_EQ(pieces[3].second, 0);
 }
 
+/**
+ * @brief Split joint prompt rejects extra question.
+ */
 TEST(DecisionModelTest, SplitJointPromptRejectsExtraQuestion) {
   llama_ros::DecisionQuestion q;
   q.id = "0";
@@ -434,6 +525,9 @@ TEST(DecisionModelTest, SplitJointPromptRejectsExtraQuestion) {
                std::runtime_error);
 }
 
+/**
+ * @brief Split joint prompt types noul and score.
+ */
 TEST(DecisionModelTest, SplitJointPromptTypesNoulAndScore) {
   llama_ros::DecisionQuestion noul;
   noul.id = "0";
@@ -450,6 +544,9 @@ TEST(DecisionModelTest, SplitJointPromptTypesNoulAndScore) {
   EXPECT_EQ(pieces[1].second, 3);
 }
 
+/**
+ * @brief Split joint prompt rejects missing question.
+ */
 TEST(DecisionModelTest, SplitJointPromptRejectsMissingQuestion) {
   llama_ros::DecisionQuestion q1;
   q1.id = "0";
@@ -463,6 +560,9 @@ TEST(DecisionModelTest, SplitJointPromptRejectsMissingQuestion) {
                std::runtime_error);
 }
 
+/**
+ * @brief Fill task assigns labels and rejects overflow.
+ */
 TEST(DecisionModelTest, FillTaskAssignsLabelsAndRejectsOverflow) {
   llama_ros::DecisionModel model(label_config(), test_template());
 
@@ -482,6 +582,9 @@ TEST(DecisionModelTest, FillTaskAssignsLabelsAndRejectsOverflow) {
                std::runtime_error);
 }
 
+/**
+ * @brief Vllm D3 uses pplx label readout.
+ */
 TEST(DecisionModelTest, VllmD3UsesPplxLabelReadout) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_VLLM_D3;
@@ -498,6 +601,9 @@ TEST(DecisionModelTest, VllmD3UsesPplxLabelReadout) {
   EXPECT_EQ(meta.labels, (std::vector<llama_token>{11, 12}));
 }
 
+/**
+ * @brief Format rejects nan scores.
+ */
 TEST(DecisionModelTest, FormatRejectsNanScores) {
   llama_ros::DecisionModel model(label_config(), test_template());
   auto q = choice_question();
@@ -506,6 +612,9 @@ TEST(DecisionModelTest, FormatRejectsNanScores) {
                std::runtime_error);
 }
 
+/**
+ * @brief Render joint inserts image markers.
+ */
 TEST(DecisionModelTest, RenderJointInsertsImageMarkers) {
   llama_ros::DecisionModelConfig config;
   config.type = COMMON_DECISION_TYPE_CLEF;
@@ -533,6 +642,9 @@ TEST(DecisionModelTest, RenderJointInsertsImageMarkers) {
   EXPECT_EQ(count, 1u);
 }
 
+/**
+ * @brief Joint head end validates layout.
+ */
 TEST(DecisionModelTest, JointHeadEndValidatesLayout) {
   const std::string marker = mtmd_default_marker();
   const std::vector<std::pair<std::string, int32_t>> pieces = {

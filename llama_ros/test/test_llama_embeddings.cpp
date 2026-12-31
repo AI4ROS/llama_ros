@@ -40,6 +40,9 @@
  */
 class LlamaEmbeddingsTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     // Initialize test parameters
     params = std::make_unique<llama_utils::LlamaParams>();
@@ -88,6 +91,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     // Cancel any ongoing operations and stop the run_loop
     if (llama) {
@@ -257,6 +263,9 @@ TEST_F(LlamaEmbeddingsTest, HandlesLongText) {
  */
 class LlamaEmbeddingGemmaTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -289,6 +298,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llama) {
       llama->cancel();
@@ -305,6 +317,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Text embedding has full output dimension.
+ */
 TEST_F(LlamaEmbeddingGemmaTest, TextEmbeddingHasFullOutputDimension) {
   auto result = llama->generate_embeddings(
       "task: sentence similarity | query: hello world");
@@ -331,6 +346,9 @@ TEST_F(LlamaEmbeddingGemmaTest, TextEmbeddingHasFullOutputDimension) {
  */
 class LlamaBertEmbeddingsTest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     params = std::make_unique<llama_utils::LlamaParams>();
 
@@ -365,6 +383,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     if (llama) {
       llama->cancel();
@@ -381,6 +402,9 @@ protected:
   std::thread run_loop_thread;
 };
 
+/**
+ * @brief Text embedding without eos token.
+ */
 TEST_F(LlamaBertEmbeddingsTest, TextEmbeddingWithoutEosToken) {
   auto result = llama->generate_embeddings("hello world");
   ASSERT_TRUE(result.is_ok()) << result.error();

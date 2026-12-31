@@ -40,6 +40,9 @@
  */
 class LlamaLoRATest : public ::testing::Test {
 protected:
+  /**
+   * @brief Sets up the test fixture.
+   */
   void SetUp() override {
     // Initialize test parameters
     params = std::make_unique<llama_utils::LlamaParams>();
@@ -119,6 +122,9 @@ protected:
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
 
+  /**
+   * @brief Tears down the test fixture.
+   */
   void TearDown() override {
     // Cancel any ongoing operations and stop the run_loop
     if (llama) {
